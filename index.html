@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026中级社工综合能力 - 学习系统</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a73e8;--success:#0d9488;--danger:#e53e3e;--warning:#e69e00;
+  --bg:#f0f4f8;--card:#fff;--text:#1a202c;--muted:#718096;--border:#e2e8f0;
+  --red:#e53e3e;--blue:#1a73e8;--green:#0d9488;--orange:#e69e00;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+/* ====== 登陆页 ====== */
+#landing{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.landing-card{background:var(--card);border-radius:16px;padding:48px 40px;max-width:520px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.08);text-align:center}
+.landing-card h1{font-size:28px;margin-bottom:8px;color:var(--primary)}
+.landing-card .subtitle{color:var(--muted);margin-bottom:32px}
+.landing-card input{padding:12px 16px;font-size:16px;border:2px solid var(--border);border-radius:10px;width:100%;margin-bottom:12px;outline:none;transition:border .2s}
+.landing-card input:focus{border-color:var(--primary)}
+.stored-users{margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.stored-users button{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:8px 18px;cursor:pointer;font-size:14px;transition:all .2s}
+.stored-users button:hover{background:#dbeafe;border-color:var(--primary)}
+.btn{display:inline-block;padding:12px 32px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#1557b0;transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,115,232,.35)}
+.btn-outline{background:var(--card);color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:#dbeafe}
+#schedule-panel{background:var(--card);border-radius:12px;padding:16px;margin:12px 24px 0;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+#schedule-panel label{display:block;font-weight:600;margin-bottom:4px;font-size:14px}
+#schedule-panel .day-plan{background:var(--bg);border-radius:10px;padding:16px;margin-bottom:12px}
+#schedule-panel .day-plan h4{margin-bottom:8px;color:var(--primary)}
+#schedule-panel .chapters-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#schedule-panel .chapters-grid label{font-weight:400;font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer}
+.schedule-tabs{display:flex;gap:12px;margin-bottom:16px}
+.schedule-tab{padding:8px 20px;border-radius:20px;cursor:pointer;font-size:14px;border:2px solid var(--border);background:var(--card);transition:all .2s}
+.schedule-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* ====== 主界面 ====== */
+#app{display:none}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.topbar .user-tag{font-size:14px;color:var(--muted);cursor:pointer}
+.topbar .user-tag:hover{color:var(--primary)}
+.progress-wrap{flex:1;margin:0 24px}
+.progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--primary);border-radius:4px;transition:width .5s}
+.progress-text{font-size:12px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between}
+.timer{font-size:14px;font-weight:600;color:var(--warning);white-space:nowrap}
+.btn-sm{padding:6px 16px;font-size:13px;border-radius:8px}
+/* ====== 侧边栏 ====== */
+.layout{display:flex;height:calc(100vh - 57px)}
+.sidebar{width:260px;background:var(--card);border-right:1px solid var(--border);overflow-y:auto;padding:12px 0;flex-shrink:0}
+.sidebar .section-title{font-size:11px;text-transform:uppercase;color:var(--muted);padding:8px 20px;letter-spacing:1px}
+.chapter-item{display:flex;align-items:center;padding:10px 20px;cursor:pointer;transition:all .15s;border-left:3px solid transparent;font-size:14px;gap:8px}
+.chapter-item:hover{background:var(--bg)}
+.chapter-item.active{background:#dbeafe;border-left-color:var(--primary);color:var(--primary);font-weight:600}
+.chapter-item.completed .ch-num{background:var(--success);color:#fff}
+.chapter-item.current .ch-num{background:var(--primary);color:#fff;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(26,115,232,.4)}50%{box-shadow:0 0 0 8px rgba(26,115,232,0)}}
+.ch-num{width:28px;height:28px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.sidebar-divider{border-top:1px solid var(--border);margin:8px 0}
+.sidebar .nav-link{display:flex;align-items:center;gap:8px;padding:10px 20px;cursor:pointer;font-size:14px;color:var(--muted);transition:all .15s}
+.sidebar .nav-link:hover{color:var(--primary);background:var(--bg)}
+.sidebar .nav-link .badge{margin-left:auto;background:var(--danger);color:#fff;border-radius:10px;padding:2px 8px;font-size:11px}
+/* ====== 内容区 ====== */
+.main-content{flex:1;overflow-y:auto;padding:24px 32px}
+.content-card{background:var(--card);border-radius:12px;padding:28px 32px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.content-card h2{font-size:22px;margin-bottom:16px;color:var(--primary)}
+.content-card h3{font-size:17px;margin:20px 0 10px}
+.knowledge-card{background:linear-gradient(135deg,#fef5e7,#fdebd0);border-left:4px solid var(--orange);padding:16px 20px;border-radius:0 10px 10px 0;margin-bottom:12px}
+.knowledge-card.blue{background:linear-gradient(135deg,#ebf4ff,#dbeafe);border-left-color:var(--blue)}
+.knowledge-card.green{background:linear-gradient(135deg,#e8f8f5,#d1f2eb);border-left-color:var(--green)}
+.knowledge-card.red{background:linear-gradient(135deg,#fdedef,#fad1d8);border-left-color:var(--red)}
+.knowledge-card h4{font-size:15px;margin-bottom:6px}
+.knowledge-card p,.knowledge-card li{font-size:14px;color:#4a5568}
+.knowledge-card ul{padding-left:20px}
+.knowledge-card .highlight{background:#fef08a;padding:2px 6px;border-radius:3px;font-weight:600}
+.key-point{display:inline-block;background:var(--danger);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;margin-right:6px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left}
+th{background:#f7fafc;font-weight:600;color:var(--primary);font-size:13px}
+tr:nth-child(even){background:#fafbfc}
+/* ====== 翻页导航 ====== */
+.page-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.page-nav button{padding:10px 24px;border-radius:8px;font-size:14px;cursor:pointer;border:2px solid var(--primary);transition:all .2s}
+.page-nav .btn-prev{background:#fff;color:var(--primary)}
+.page-nav .btn-next{background:var(--primary);color:#fff}
+.page-nav .btn-prev:hover,.page-nav .btn-next:hover{opacity:.85}
+.page-indicator{font-size:14px;color:var(--muted)}
+/* ====== 测验 ====== */
+.quiz-question{background:var(--bg);border-radius:10px;padding:20px;margin-bottom:12px}
+.quiz-question .q-num{font-weight:700;color:var(--primary);margin-bottom:8px}
+.quiz-question .q-text{font-size:15px;margin-bottom:12px}
+.quiz-option{display:block;padding:10px 16px;margin:4px 0;border-radius:8px;cursor:pointer;border:2px solid var(--border);transition:all .15s;font-size:14px}
+.quiz-option:hover{border-color:var(--primary);background:#f0f7ff}
+.quiz-option.selected{border-color:var(--primary);background:#dbeafe;font-weight:600}
+.quiz-option.correct{border-color:var(--success)!important;background:#d1f2eb!important}
+.quiz-option.wrong{border-color:var(--danger)!important;background:#fad1d8!important}
+.quiz-option.show-correct{border-color:var(--success)!important;background:#e8f8f5!important}
+.explanation{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px 18px;margin-top:12px;font-size:14px;display:none}
+.explanation.show{display:block}
+.explanation .correct-answer{color:var(--success);font-weight:700}
+.btn-quiz{padding:10px 28px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .2s;margin-top:12px}
+.btn-submit{background:var(--primary);color:#fff}
+.btn-submit:hover{background:#1557b0}
+.btn-submit:disabled{background:#a0aec0;cursor:not-allowed}
+/* ====== 多选题 ====== */
+.multi-select .quiz-option::before{content:'☐ ';font-size:16px}
+.multi-select .quiz-option.selected::before{content:'☑ ';color:var(--primary)}
+/* ====== 结果弹窗 ====== */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999}
+.modal{background:var(--card);border-radius:16px;padding:32px;max-width:500px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal .score{font-size:56px;font-weight:800;margin:12px 0}
+.modal .score.pass{color:var(--success)}
+.modal .score.fail{color:var(--danger)}
+.modal .detail{color:var(--muted);margin-bottom:20px}
+/* ====== 评估报告 ====== */
+.radar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:16px 0}
+.radar-item{background:var(--bg);border-radius:10px;padding:16px;text-align:center}
+.radar-item .ch-label{font-size:13px;color:var(--muted);margin-bottom:4px}
+.radar-item .ch-pct{font-size:28px;font-weight:800}
+.radar-item .ch-bar{height:6px;background:var(--border);border-radius:3px;margin-top:8px;overflow:hidden}
+.radar-item .ch-bar-fill{height:100%;border-radius:3px;transition:width 1s}
+/* ====== 错题复习 ====== */
+.review-header{text-align:center;padding:24px}
+.review-header h2{color:var(--danger)}
+/* ====== 响应式 ====== */
+@media(max-width:768px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;max-height:200px;flex-shrink:0}
+  .main-content{padding:16px}
+  .topbar{flex-wrap:wrap;gap:8px}
+}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+.tip-box{background:#ebf4ff;border-radius:8px;padding:14px 18px;font-size:13px;color:#2b6cb0;margin:12px 0}
+.tip-box strong{display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- ========== 登陆页 ========== -->
+<div id="landing">
+<div class="landing-card">
+  <h1>中级社工（综合能力）</h1>
+  <input type="text" id="userNameInput" placeholder="输入你的昵称开始学习" maxlength="20">
+  <div class="stored-users" id="storedUsers"></div>
+  <button class="btn btn-primary" onclick="startLearning()" style="width:100%">开始学习</button>
+</div>
+</div>
+
+<!-- ========== 主界面 ========== -->
+<div id="app">
+  <div class="topbar">
+    <span class="user-tag" onclick="switchUser()" title="切换用户">👤 <span id="displayName"></span></span>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-text"><span id="progressLabel">0/13 章</span><span id="progressPct">0%</span></div>
+    </div>
+    <span class="timer" id="timerDisplay">⏱ Day 1</span>
+    <button class="btn btn-outline btn-sm" onclick="toggleSchedule()" style="margin-left:8px">📅 安排</button>
+    <button class="btn btn-outline btn-sm" onclick="goToReport()" style="margin-left:4px">📊 评估</button>
+  </div>
+  <div id="schedule-panel" style="display:none">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px">勾选每章节所属日期，可自由调整学习计划</p>
+    <div class="schedule-tabs" id="dayTabs"></div>
+    <div id="scheduleDays"></div>
+    <button class="btn btn-outline btn-sm" onclick="addDay()">+ 增加一天</button>
+    <button class="btn btn-outline btn-sm" onclick="toggleSchedule()" style="margin-left:4px">收起</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main-content" id="mainContent"></div>
+  </div>
+</div>
+
+<script>
+// ==================== 数据层 ====================
+// localStorage key: 'sw_study_{username}'
+let currentUser = '';
+let userData = {};
+const DEFAULT_SCHEDULE = {
+  days: 2,
+  chaptersPerDay: [[1,2,3],[4,5,6,7,8,9,10,11,12,13]] // Day1: 1-3, Day2: 4-13
+};
+
+// 13章知识点数据（提取自精讲班PDF）
+const CHAPTERS = [
+ {
+  id: 1,
+  title: "社会工作服务的内涵",
+  pages: 8,
+  cards: [
+   {
+    type: "orange",
+    title: "考点1-1：社会工作服务的内涵（四个维度）",
+    content: "<table><tr><th>维度</th><th>核心内涵</th><th>考试关键词</th></tr>\n<tr><td>政治属性</td><td>在党和国家的政策指导下进行的社会服务，社工是贯彻国家公共政策、增进民生福祉的专业力量</td><td>党的政策指导、国家治理</td></tr>\n<tr><td>专业价值</td><td>秉持专业价值观，强调利他主义，出发点为解决他人困苦而非追求个人私利</td><td>利他主义、助人自助</td></tr>\n<tr><td>专业方法</td><td>运用社会工作专业方法，不仅是\"有爱心\"，更要靠科学、系统的专业方法论解决复杂社会问题</td><td>科学方法、专业技术</td></tr>\n<tr><td>职业属性</td><td>职业化的助人和服务社会，为困难、弱势人群及有需要群体提供专业服务，协助其缓解困难、增进能力，促进社会公平正义与和谐社会建设</td><td>职业化、专业服务</td></tr></table>\n<p style=\"margin-top:8px\"><strong>一句话总结：</strong>社工=政治引领+专业价值+科学方法+职业服务</p>"
+   },
+   {
+    type: "blue",
+    title: "考点1-2：社会工作服务的目标（服务对象层面+社会层面）",
+    content: "<table><tr><th>层面</th><th>具体目标</th><th>核心做法</th><th>关键点</th></tr>\n<tr><td rowspan=\"4\"><strong>服务对象层面</strong></td><td>缓解生活困难</td><td>缓解压力，克服困难，恢复正常生活</td><td>解决眼前困难</td></tr>\n<tr><td>解救生命危难</td><td>保护生命，维护基本生存</td><td>生命安全第一</td></tr>\n<tr><td>激发人的潜能</td><td>挖掘潜能，使服务对象增强面对困难的能力和勇气</td><td>助人自助核心</td></tr>\n<tr><td>增进社会关系</td><td>强化社会支持系统，链接各方力量</td><td>社会支持网络</td></tr>\n<tr><td rowspan=\"4\"><strong>社会层面</strong></td><td>解决社会问题</td><td>消除与社会因素相关的负面影响（如贫困、失业、老龄化）</td><td>宏观社会问题</td></tr>\n<tr><td>促进社会公正</td><td>对不公正现象进行干预，追求机会公正、程序公正、结果公正</td><td>公平正义</td></tr>\n<tr><td>助力社会治理</td><td>协商式治理+服务型治理，社工是基层治理的重要力量</td><td>治理现代化</td></tr>\n<tr><td>促进社会建设</td><td>促进社会和谐，增强公民意识和社会参与</td><td>和谐社会</td></tr></table>"
+   },
+   {
+    type: "green",
+    title: "考点1-3：社会工作服务的功能",
+    content: "<ul><li><strong>恢复弱化的功能</strong>——帮助服务对象恢复正常生活能力，如帮助失业者重新就业</li><li><strong>促进人的发展</strong>——激发潜能，提升能力，促进个人成长</li><li><strong>促进人与社会环境的相互适应</strong>——<span class=\"highlight\">核心功能</span>，既改变个人也改善环境，\"人在情境中\"（PIE）</li><li><strong>维持社会秩序</strong>——通过服务化解社会矛盾，促进社会和谐稳定</li></ul>\n<p style=\"margin-top:8px\"><span class=\"key-point\">重点</span>促进人与社会环境的相互适应是社会工作服务的<strong>核心功能</strong>，区别于其他助人活动的关键</p>"
+   },
+   {
+    type: "red",
+    title: "考点1-4：社会工作者的主要角色（直接服务+间接服务）",
+    content: "<table><tr><th>角色类型</th><th>角色</th><th>核心职责</th><th>关键词</th></tr>\n<tr><td rowspan=\"5\"><strong>直接服务角色</strong></td><td>服务提供者</td><td>提供物质、心理、信息等综合服务</td><td>综合服务</td></tr>\n<tr><td>支持者</td><td>鼓励自强自立、\"助人自助\"、赋能陪伴</td><td>赋能、陪伴</td></tr>\n<tr><td>倡导者</td><td>为服务对象争取权益和资源</td><td>争取权益</td></tr>\n<tr><td>关系协调者</td><td>调解人际关系、家庭矛盾</td><td>调解矛盾</td></tr>\n<tr><td>治疗者</td><td>诊断和治疗行为与心理问题</td><td>诊断治疗</td></tr>\n<tr><td rowspan=\"4\"><strong>间接服务角色</strong></td><td>资源链接者</td><td>链接政府、社会组织、志愿者等多方资源</td><td>链接资源</td></tr>\n<tr><td>政策影响者</td><td>通过实践推动政策改进和完善</td><td>政策倡导</td></tr>\n<tr><td>管理者</td><td>对服务过程进行有效管理，确保服务质量</td><td>过程管理</td></tr>\n<tr><td>研究者</td><td>研究服务效果、总结经验、发展专业知识</td><td>研究总结</td></tr></table>"
+   },
+   {
+    type: "orange",
+    title: "考点1-5：社会工作服务的主要领域及扩展",
+    content: "<table><tr><th>领域分类</th><th>具体领域</th><th>服务重点</th></tr>\n<tr><td rowspan=\"5\">传统领域</td><td>儿童社会工作</td><td>保护、发展、参与</td></tr>\n<tr><td>青少年社会工作</td><td>成长发展、权益保护、就业创业</td></tr>\n<tr><td>老年社会工作</td><td>老有所养、老有所乐、社会参与</td></tr>\n<tr><td>妇女社会工作</td><td>性别平等、权益保护、反家暴</td></tr>\n<tr><td>残疾人社会工作</td><td>康复、增能、无障碍环境</td></tr>\n<tr><td rowspan=\"5\">重要领域</td><td>社区社会工作</td><td>解决社区公共问题、促进社区和谐</td></tr>\n<tr><td>医务社会工作</td><td>医患沟通、康复支持、临终关怀</td></tr>\n<tr><td>学校社会工作</td><td>学业辅导、心理健康、家校沟通</td></tr>\n<tr><td>企业社会工作</td><td>员工关怀、职业健康、劳动关系</td></tr>\n<tr><td>司法社会工作</td><td>社区矫正、禁毒、法律援助</td></tr>\n<tr><td>扩展方向</td><td colspan=\"2\">发展性社会工作（投资教育和技能培训）、金融社会工作、绿色社会工作等新兴领域</td></tr></table>"
+   }
+  ]
+ },
+ {
+  id: 2,
+  title: "社会工作服务发展的基本原则",
+  pages: 8,
+  cards: [
+   {
+    type: "blue",
+    title: "考点2-1：坚持中国共产党的全面领导",
+    content: "<table><tr><th>核心内容</th><th>要点说明</th></tr>\n<tr><td><strong>党领导一切</strong></td><td>社会工作服务的发展必须坚持党的全面领导。如2020年疫情，党组织指导关注独居老人、残疾人、困难家庭等特殊群体</td></tr>\n<tr><td><strong>社会主义制度下的社工服务</strong></td><td>西方：市场化、NGO主导；中国：党建引领下的多元参与，政府、社会组织、企业、公众协同</td></tr>\n<tr><td><strong>体制机制保障</strong></td><td>顶层设计、资金支持、人才培养、行业监管都由党统筹协调，确保社工服务正确方向</td></tr>\n<tr><td><strong>服务国家战略</strong></td><td>社工服务与国家战略高度契合：共同富裕、乡村振兴、基层治理现代化等</td></tr></table>"
+   },
+   {
+    type: "green",
+    title: "考点2-2：自觉接受党的领导的基本原则（四个\"要\"）",
+    content: "<ol><li><strong>项目设计要体现党和国家的政策方针</strong>——党的二十大提了什么民生要求？本地政府工作重点是什么？将政策转化为具体服务</li><li><strong>服务实施要体现政策目标</strong>——解决民生问题与创新社会治理，将专业实务转化为国家治理效能</li><li><strong>服务过程中要密切联系群众</strong>——发挥社工\"桥梁\"作用，把党的关怀传递给群众，把群众声音反映给党</li><li><strong>服务效果要有助于提高群众的政治认同</strong>——做得好，群众就信任党，增强对中国特色社会主义的认同</li></ol>"
+   },
+   {
+    type: "red",
+    title: "考点2-3：以人民为中心",
+    content: "<ul><li>社会工作服务的<strong>出发点和落脚点</strong>都是为了人民——不是为机构、为政绩</li><li>关注最困难、最边缘的群体，<strong>解决群众急难愁盼问题</strong>——雪中送炭比锦上添花更重要</li><li>保障和改善民生，增强人民群众的<strong>获得感、幸福感、安全感</strong>——三个\"感\"是检验标准</li></ul>"
+   },
+   {
+    type: "orange",
+    title: "考点2-4：依法开展社会工作服务",
+    content: "<ul><li>社会工作服务的开展必须有<strong>法可依、有章可循</strong>，不能仅凭热情和善意</li><li>遵守的法律法规包括：《社会救助暂行办法》《未成年人保护法》《老年人权益保障法》《残疾人保障法》《反家庭暴力法》等</li><li>社会工作服务标准化、规范化建设——制定服务标准、操作规范、伦理守则</li></ul>"
+   },
+   {
+    type: "blue",
+    title: "考点2-5：专业发展与本土化相结合",
+    content: "<ul><li>借鉴国际社会工作的<strong>先进经验和方法</strong>——不闭门造车</li><li>结合中国<strong>国情和文化</strong>，发展中国特色的社会工作服务体系——不照搬西方</li><li>推动社会工作服务<strong>本土化、中国化</strong>——如将\"和\"\"仁\"\"义\"\"礼\"\"智\"等传统文化融入专业实践</li><li>四个原则的内在逻辑：<strong>党的领导是核心→人民中心是立场→依法开展是底线→本土化是路径</strong></li></ul>"
+   }
+  ]
+ },
+ {
+  id: 3,
+  title: "开展社会工作服务应重点掌握的相关政治理论",
+  pages: 13,
+  cards: [
+   {
+    type: "orange",
+    title: "考点3-1：党的二十大精神（社工相关要点）",
+    content: "<table><tr><th>要点</th><th>核心内容</th></tr>\n<tr><td><strong>大会主题</strong></td><td>高举中国特色社会主义伟大旗帜，全面贯彻习近平新时代中国特色社会主义思想，弘扬伟大建党精神，自信自强、守正创新，踔厉奋发、勇毅前行</td></tr>\n<tr><td><strong>新时代十年伟大变革</strong></td><td>十六个方面成就（如全面打赢脱贫攻坚战、全面建成小康社会等），为开启新征程奠定现实基础</td></tr>\n<tr><td><strong>\"两个结合\"</strong></td><td>马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合——社工本土化的理论依据</td></tr>\n<tr><td><strong>中国式现代化五个特征</strong></td><td>人口规模巨大、全体人民共同富裕、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点3-2：二十届二中全会——组建中央社会工作部",
+    content: "<ul><li>2023年，组建<strong>中央社会工作部</strong>，作为党中央职能部门——社会工作上升为党的重点工作</li><li><strong>意义</strong>：加强党对社会工作的全面领导，统筹推进社会工作发展，结束了\"九龙治水\"的局面</li><li><strong>主要职能</strong>：①统筹指导人民信访工作 ②指导城乡社区治理体系和治理能力建设 ③指导社会工作人才队伍建设 ④指导志愿服务工作 ⑤指导行业协会商会党的工作等</li></ul>"
+   },
+   {
+    type: "green",
+    title: "考点3-3：二十届三中全会精神",
+    content: "<ul><li>2024年召开，聚焦<strong>进一步全面深化改革、推进中国式现代化</strong></li><li>社会工作在基层治理中发挥重要作用——完善社会治理体系</li><li>健全社会工作体制机制，加强社会工作者队伍建设</li><li>志愿服务体系建设纳入改革部署</li></ul>"
+   },
+   {
+    type: "red",
+    title: "考点3-4：习近平总书记对社会工作的重要指示",
+    content: "<ul><li>社会工作<strong>事关社会和谐稳定和人民幸福安康</strong>——定位极高</li><li>要坚持以人民为中心，推动社会工作<strong>高质量发展</strong></li><li>加强社会工作<strong>专业人才队伍</strong>建设——人才是第一资源</li><li>发挥社会工作在<strong>保障和改善民生、创新社会治理</strong>中的积极作用</li><li>社工应具备<strong>政治素养</strong>和<strong>政治敏感度</strong>，将政治理论与专业服务有机融合，避免\"两张皮\"</li></ul>"
+   },
+   {
+    type: "orange",
+    title: "考点3-5：习近平总书记关于基层治理的重要论述",
+    content: "<ul><li>基层治理是国家治理的<strong>基石</strong>——基础不牢，地动山摇</li><li>坚持和发展新时代\"<strong>枫桥经验</strong>\"——矛盾不上交、平安不出事、服务不缺位</li><li>完善<strong>网格化管理、精细化服务、信息化支撑</strong>的基层治理平台</li><li>推动治理重心下移、资源下沉，把人财物更多投向基层</li></ul>"
+   },
+   {
+    type: "blue",
+    title: "考点3-6：中央社会工作会议精神",
+    content: "<ul><li>加强党对社会工作的<strong>全面领导</strong>——党的领导是社工事业发展的根本保证</li><li>健全社会工作<strong>体制机制</strong>——完善政策体系、标准体系、评估体系</li><li>加强社会工作<strong>人才队伍</strong>建设——培养、评价、使用、激励</li><li>推动社会工作在<strong>基层治理、民生保障、乡村振兴、信访工作</strong>等领域发挥更大作用</li></ul>"
+   },
+   {
+    type: "green",
+    title: "考点3-7：政治理论与社工服务的关系（总结）",
+    content: "<ul><li><strong>政治理论是方向指引</strong>——为社工服务提供根本遵循和价值导向</li><li><strong>社工服务是实践载体</strong>——将政治理论转化为具体的民生服务行动</li><li><strong>二者有机融合</strong>——不是简单\"政治学习+专业服务\"，而是在服务中体现政策导向、在实践中贯彻政治理念</li><li>考试重点：社工的政治素养是专业素养的重要组成部分</li></ul>"
+   }
+  ]
+ },
+ {
+  id: 4,
+  title: "社会工作服务专业价值观与道德规范",
+  pages: 15,
+  cards: [
+   {
+    type: "orange",
+    title: "考点4-1：中华优秀传统文化中的价值渊源",
+    content: "<table><tr><th>概念</th><th>含义</th><th>在社工服务中的体现</th></tr>\n<tr><td><strong>和</strong></td><td>待人和蔼、处事平和、\"和为贵\"</td><td>调解矛盾时寻求双方都能接受的平衡点，不激化矛盾</td></tr>\n<tr><td><strong>仁</strong></td><td>爱人、设身处地、将心比心</td><td>\"助人自助\"不是居高临下的施舍，而是基于共情的支持</td></tr>\n<tr><td><strong>义</strong></td><td>做正确、合理、应该做的事</td><td>即使服务对象不配合，社工仍坚持专业责任和伦理底线</td></tr>\n<tr><td><strong>礼</strong></td><td>规范、制度、行为准则</td><td>维护专业边界，尊重服务对象的尊严和隐私</td></tr>\n<tr><td><strong>智</strong></td><td>智慧、辨别、判断</td><td>专业评估、科学决策、明辨是非</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点4-2：革命文化和社会主义先进文化的价值渊源",
+    content: "<ul><li><strong>革命文化</strong>——艰苦奋斗、为人民服务、集体主义精神；如\"全心全意为人民服务\"与社工的利他主义高度契合</li><li><strong>社会主义先进文化</strong>——社会主义核心价值观：富强民主文明和谐（国家）、自由平等公正法治（社会）、爱国敬业诚信友善（个人）</li><li>社工服务的价值取向与社会主义核心价值观<strong>高度一致</strong>，社工是核心价值观的践行者和传播者</li></ul>"
+   },
+   {
+    type: "green",
+    title: "考点4-3：社会工作价值观的核心内涵",
+    content: "<ol><li><strong>对个人的尊重</strong>——每个人都是独特的、有价值的，不论其背景、能力、处境如何</li><li><strong>对服务对象自决的尊重</strong>——尊重服务对象的选择权和决定权，不代替其做决定</li><li><strong>相信人有改变的能力</strong>——每个人都有成长和改变的潜力，社工的角色是激发而非给予</li><li><strong>保密原则</strong>——保护服务对象的隐私，未经同意不泄露（法定例外除外）</li><li><strong>社会正义</strong>——关注社会不平等，为弱势群体发声</li></ol>"
+   },
+   {
+    type: "red",
+    title: "考点4-4：社会工作专业价值观的实践原则",
+    content: "<table><tr><th>原则</th><th>核心内涵</th><th>反面示例</th></tr>\n<tr><td><strong>接纳</strong></td><td>不因服务对象的背景、行为、价值观差异而产生偏见或拒绝服务</td><td>\"你吸毒是你自找的，我不帮你\"</td></tr>\n<tr><td><strong>个别化</strong></td><td>针对每位服务对象的独特需求和情况制定个性化方案，不搞\"一刀切\"</td><td>对所有老人用同一套服务方案</td></tr>\n<tr><td><strong>自决</strong></td><td>尊重服务对象自己做出选择和决定的权利，社工提供信息和支持而非替代决策</td><td>\"你必须按我说的做\"</td></tr>\n<tr><td><strong>保密</strong></td><td>未经同意不向第三方透露信息（法定例外：涉及生命危险、法律要求等）</td><td>随意向家属透露服务对象隐私</td></tr>\n<tr><td><strong>不批判</strong></td><td>不对服务对象的选择和行为做道德评判，保持专业中立</td><td>\"你这样太不负责任了\"</td></tr></table>"
+   },
+   {
+    type: "orange",
+    title: "考点4-5：社会工作道德规范（五类关系）",
+    content: "<table><tr><th>关系维度</th><th>道德规范要点</th></tr>\n<tr><td><strong>对服务对象</strong></td><td>尊重、保密、知情同意、避免利益冲突、不利用服务对象谋取私利</td></tr>\n<tr><td><strong>对同事</strong></td><td>尊重、合作、保密、相互支持、不恶意竞争</td></tr>\n<tr><td><strong>对机构</strong></td><td>遵守规章、履行承诺、促进行政效率、维护机构声誉</td></tr>\n<tr><td><strong>对社会</strong></td><td>促进社会公正、增进社会福利、维护专业声誉、参与社会建设</td></tr>\n<tr><td><strong>对专业</strong></td><td>持续学习、保持专业能力、维护专业价值、推动专业发展</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点4-6：伦理难题与伦理决策",
+    content: "<ul><li><strong>常见伦理难题类型</strong>：①保密vs保护第三人 ②自决vs保护生命 ③双重关系（如既是社工又是朋友） ④资源分配不公 ⑤专业价值vs机构规定</li><li><strong>伦理决策原则顺序（由高到低）</strong>：</li></ul>\n<ol><li><strong>保护生命</strong>——最高原则</li><li>差别平等——公平但有差别的对待</li><li>自由自主——尊重自决权</li><li>最小伤害——选择伤害最小的方案</li><li>生活质量——提升服务对象的生活品质</li><li>隐私保密——保护个人信息</li><li>真诚——诚实守信</li></ol>"
+   }
+  ]
+ },
+ {
+  id: 5,
+  title: "人类行为与社会环境",
+  pages: 9,
+  cards: [
+   {
+    type: "orange",
+    title: "考点5-1：人类需要的层次理论",
+    content: "<table><tr><th>理论</th><th>提出者</th><th>层次/核心内容</th><th>考试要点</th></tr>\n<tr><td><strong>马斯洛需要层次</strong></td><td>马斯洛</td><td>生理需要→安全需要→归属与爱→尊重需要→自我实现（由低到高）</td><td>按层次递进，低层次满足后才追求高层次</td></tr>\n<tr><td><strong>阿尔德弗尔ERG</strong></td><td>阿尔德弗尔</td><td>生存需要(Existence)→关系需要(Relatedness)→成长需要(Growth)</td><td>可同时存在多种需要；有\"受挫-回归\"机制</td></tr>\n<tr><td><strong>多亚尔和高夫</strong></td><td>多亚尔、高夫</td><td>基本需要（身体健康+自主）+中介需要（食物/住所/安全/教育等11种）</td><td>中介需要是实现基本需要的途径</td></tr></table>\n<p style=\"margin-top:8px\"><span class=\"key-point\">重点</span>ERG理论与马斯洛的关键区别：①不强调严格层次顺序 ②多种需要可同时存在 ③受挫-回归：高层次受挫后回归低层次</p>"
+   },
+   {
+    type: "blue",
+    title: "考点5-2：人类行为的类型与特点",
+    content: "<table><tr><th>分类维度</th><th>类型</th><th>说明</th></tr>\n<tr><td rowspan=\"2\"><strong>按来源</strong></td><td>本能行为</td><td>先天遗传，不需学习（如婴儿吸吮）</td></tr>\n<tr><td>习得行为</td><td>后天学习获得（如语言、社交技能）</td></tr>\n<tr><td rowspan=\"2\"><strong>按社会评价</strong></td><td>正常行为</td><td>符合社会规范和期望</td></tr>\n<tr><td>偏差行为</td><td>4个判断标准：①统计学标准 ②社会规范与价值标准 ③行为适应性标准 ④个人主观体验</td></tr>\n<tr><td rowspan=\"2\"><strong>按社会性质</strong></td><td>亲社会行为</td><td>符合社会期望，对他人/社会有益</td></tr>\n<tr><td>反社会行为</td><td>违反社会规范，对他人/社会有害</td></tr></table>"
+   },
+   {
+    type: "green",
+    title: "考点5-3：社会环境的主要构成要素",
+    content: "<table><tr><th>要素</th><th>核心影响</th><th>社工关注点</th></tr>\n<tr><td><strong>家庭</strong></td><td>教养方式（权威型/专制型/放任型/忽视型）影响人格发展</td><td>亲子关系、家庭功能、家庭结构</td></tr>\n<tr><td><strong>同辈群体</strong></td><td>四个特点：平等性、认同性、独特性、开放性</td><td>同伴压力、归属感、社交技能</td></tr>\n<tr><td><strong>学校</strong></td><td>传授知识、社会化、培养价值观念和行为规范</td><td>学业适应、师生关系、校园环境</td></tr>\n<tr><td><strong>工作单位</strong></td><td>经济来源、社会地位、人际关系、自我实现</td><td>职业压力、劳动权益、职场关系</td></tr>\n<tr><td><strong>社区</strong></td><td>归属感、支持网络、资源获取、文化认同</td><td>社区资源、邻里关系、社区参与</td></tr>\n<tr><td><strong>大众传媒</strong></td><td>信息传播、价值观塑造、行为模仿</td><td>媒介素养、信息甄别、网络成瘾</td></tr></table>"
+   },
+   {
+    type: "red",
+    title: "考点5-4：人生发展阶段及主要特征（埃里克森八阶段）",
+    content: "<table><tr><th>阶段</th><th>年龄</th><th>核心冲突</th><th>社工关注</th></tr>\n<tr><td>婴儿期</td><td>0-1.5岁</td><td>信任vs不信任</td><td>亲子依恋、安全感</td></tr>\n<tr><td>儿童早期</td><td>1.5-3岁</td><td>自主vs羞怯</td><td>自主性培养</td></tr>\n<tr><td>学前期</td><td>3-6岁</td><td>主动vs内疚</td><td>主动探索精神</td></tr>\n<tr><td>学龄期</td><td>6-12岁</td><td>勤奋vs自卑</td><td>学业适应、能力感</td></tr>\n<tr><td>青少年期</td><td>12-18岁</td><td>自我认同vs角色混乱</td><td>青春期教育、价值观</td></tr>\n<tr><td>成年早期</td><td>18-35岁</td><td>亲密vs孤独</td><td>就业、婚恋、社会融入</td></tr>\n<tr><td>成年中期</td><td>35-60岁</td><td>生育vs停滞</td><td>职业发展、家庭责任</td></tr>\n<tr><td>成年晚期</td><td>60+</td><td>自我整合vs绝望</td><td>社会参与、临终关怀</td></tr></table>"
+   }
+  ]
+ },
+ {
+  id: 6,
+  title: "社会工作服务的专业理论及其应用",
+  pages: 38,
+  cards: [
+   {
+    type: "orange",
+    title: "考点6-1：协同治理视角",
+    content: "<table><tr><th>维度</th><th>传统社会管理</th><th>协同治理</th></tr>\n<tr><td>主导主体</td><td>政府单一主导</td><td>多元主体共同参与（政府、企业、社会组织、居民等）</td></tr>\n<tr><td>决策方式</td><td>自上而下，行政命令</td><td>平等协商，达成共识</td></tr>\n<tr><td>关系特征</td><td>管理者与被管理者</td><td>各主体是平等参与的合作关系</td></tr>\n<tr><td>工作理念</td><td>管理、控制</td><td>协商、合作、共治</td></tr>\n<tr><td>社工定位</td><td>—</td><td>社工是协同治理的重要参与者和推动者</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点6-2：系统理论与生态系统理论",
+    content: "<ul><li><strong>系统理论</strong>——人处于多个系统中（微观系统/中观系统/宏观系统），改变需从系统层面着手，而非仅针对个人。核心概念：输入→转化→输出→反馈</li><li><strong>生态系统理论</strong>——\"人在情境中\"（Person in Environment, PIE），关注个体与环境的交互适应。核心概念：</li></ul>\n<table><tr><th>概念</th><th>含义</th></tr><tr><td>生命周期</td><td>个人和家庭在不同生命阶段面临的发展任务</td></tr><tr><td>人际关联</td><td>个人与他人的关系网络和支持系统</td></tr><tr><td>胜任能力</td><td>个人有效应对环境要求的能力</td></tr><tr><td>角色表现</td><td>个人在社会中的角色定位和表现</td></tr><tr><td>生态地位</td><td>个人在环境中的位置和资源获取能力</td></tr><tr><td>适应力</td><td>个人与环境之间相互调适的能力</td></tr></table>"
+   },
+   {
+    type: "green",
+    title: "考点6-3：增强权能理论（增能理论）",
+    content: "<ul><li><strong>核心观点</strong>：权能不是稀缺资源，经有效互动<strong>可以被不断发掘和激发</strong></li><li><strong>三个层次</strong>：</li></ul>\n<table><tr><th>层次</th><th>内涵</th><th>实践方向</th></tr><tr><td>个人层次</td><td>个人有信心和能力去影响或解决问题</td><td>提升自我效能感</td></tr><tr><td>人际层次</td><td>个人和他人合作促成问题解决的经验</td><td>建立互助网络、分享经验</td></tr><tr><td>环境层次</td><td>改变不利于个人权能发展的制度安排和政策环境</td><td>政策倡导、制度变革</td></tr></table>\n<p style=\"margin-top:8px\"><span class=\"key-point\">关键</span>社工不是\"赋予\"权能，而是<strong>协助服务对象发掘自身权能</strong></p>"
+   },
+   {
+    type: "red",
+    title: "考点6-4：优势视角理论",
+    content: "<ul><li><strong>核心</strong>：不聚焦于\"问题\"和\"缺陷\"，而是关注服务对象的<strong>优势和资源</strong></li><li>每个人都有<strong>学习、成长和改变的能力</strong>，即使处于困境中</li><li>创伤和挣扎可能是<strong>机遇和挑战的来源</strong>——\"受伤的治愈者\"</li><li>激发服务对象的<strong>抗逆力</strong>（Resilience）——在逆境中恢复和成长的能力</li><li><strong>与问题视角的区别</strong>：问题视角问\"你出了什么问题？\"，优势视角问\"你是怎么挺过来的？你的力量是什么？\"</li></ul>"
+   },
+   {
+    type: "orange",
+    title: "考点6-5：认知行为理论",
+    content: "<ul><li><strong>核心逻辑</strong>：认知（想法）↔情绪（感受）↔行为（行动）三者相互影响</li><li><strong>认知的三个层次</strong>：</li></ul>\n<table><tr><th>层次</th><th>定义</th><th>举例</th></tr><tr><td>自动思维</td><td>在具体情境中快速流动的意识状态，伴有强烈情绪反应</td><td>看到老板时自动浮现\"我会被批评\"</td></tr><tr><td>中间信念</td><td>态度、规则和假设</td><td>\"我必须做到完美才能被认可\"</td></tr><tr><td>核心信念</td><td>对自我、他人和世界的最基本认识</td><td>\"我不够好\"\"世界是危险的\"</td></tr></table>\n<p style=\"margin-top:8px\"><strong>主要技术</strong>：苏格拉底式提问、认知重塑、行为激活、放松训练、系统脱敏</p>"
+   },
+   {
+    type: "blue",
+    title: "考点6-6：精神分析理论",
+    content: "<ul><li><strong>意识层次（冰山理论）</strong>：意识（冰山上）→前意识（水位线附近）→潜意识（冰山下的巨大部分，对行为有深远影响）</li><li><strong>人格结构</strong>：</li></ul>\n<table><tr><th>部分</th><th>原则</th><th>性质</th></tr><tr><td>本我(id)</td><td>快乐原则</td><td>原始的、本能的欲望和冲动</td></tr><tr><td>自我(ego)</td><td>现实原则</td><td>在本我和超我之间协调，适应现实</td></tr><tr><td>超我(superego)</td><td>道德原则</td><td>内化的社会规范和道德标准</td></tr></table>\n<p style=\"margin-top:8px\"><strong>防御机制</strong>：压抑、投射、合理化、升华、否认、退行等。关注<strong>早期经历</strong>对人格形成的影响。</p>"
+   },
+   {
+    type: "green",
+    title: "考点6-7：人本主义理论",
+    content: "<ul><li><strong>罗杰斯核心观点</strong>：每个人都具有<strong>自我实现的倾向</strong>，人有能力解决自己的问题</li><li><strong>核心治疗条件（三大充分必要条件）</strong>：</li></ul>\n<ol><li><strong>真诚一致</strong>——社工表里如一，不伪装专业面具</li><li><strong>无条件积极关注</strong>——不论服务对象说什么做什么，都给予接纳和尊重</li><li><strong>共情（同理心）</strong>——设身处地理解服务对象的内心世界</li></ol>\n<p style=\"margin-top:8px\"><span class=\"key-point\">关键</span>社工是\"陪伴者\"而非\"指导者\"，相信服务对象是自己问题的专家</p>"
+   },
+   {
+    type: "red",
+    title: "考点6-8：存在主义理论",
+    content: "<ul><li><strong>关注的人类根本议题</strong>：自由与责任、生命意义、死亡焦虑、存在孤独</li><li>痛苦是人生不可避免的一部分——不是消除痛苦，而是帮助服务对象<strong>找到面对痛苦的勇气和意义</strong></li><li>即使面临环境和身体的限制，人依然有<strong>选择的自由</strong>和<strong>赋予生活意义的能力</strong></li><li>服务目标：帮助服务对象<strong>找到生命的意义和价值</strong>，承担选择的责任，过真实的生活</li></ul>"
+   },
+   {
+    type: "orange",
+    title: "考点6-9：危机介入理论",
+    content: "<ul><li><strong>危机定义</strong>：个人面对无法用常规方法应对的突发事件而产生身心混乱的状态</li><li><strong>危机类型</strong>：①发展性危机（如青春期、更年期）②情境性危机（如自然灾害、车祸）③存在性危机（如生命意义迷茫）</li><li><strong>危机发展阶段</strong>：危机→解组（最混乱状态）→恢复→重组</li><li><strong>介入六大原则</strong>：①及时处理 ②限定目标 ③输入希望 ④提供支持 ⑤恢复自尊 ⑥培养自主能力</li><li>危机具有双重性——是威胁，也是个人成长的契机</li></ul>"
+   },
+   {
+    type: "blue",
+    title: "考点6-10：家庭治疗理论",
+    content: "<table><tr><th>理论流派</th><th>代表人物</th><th>核心观点</th><th>关键概念</th></tr>\n<tr><td><strong>结构式家庭治疗</strong></td><td>米纽秦</td><td>关注家庭结构（次系统、边界、等级、权力分配）</td><td>纠缠与疏离、联合对抗、三角缠、倒三角</td></tr>\n<tr><td><strong>萨提亚家庭治疗</strong></td><td>萨提亚</td><td>家庭沟通模式影响个人自尊和心理健康</td><td>讨好型/指责型/超理智型/打岔型/一致型</td></tr>\n<tr><td><strong>家庭生命周期</strong></td><td>—</td><td>家庭也有发展周期，不同阶段有不同的任务和挑战</td><td>新婚期→养育期→中年期→空巢期→老年期</td></tr></table>"
+   }
+  ]
+ },
+ {
+  id: 7,
+  title: "个案社会工作服务方法",
+  pages: 26,
+  cards: [
+   {
+    type: "orange",
+    title: "考点7-1：个案工作特点与功能 + 考点7-2：心理社会治疗模式",
+    content: "<p><strong>个案工作五大特点：</strong>①直接服务方法 ②一连串工作过程 ③服务问题具有针对性 ④专业关系基于专业价值 ⑤注重个体与环境适应</p>\n<p><strong>四大功能：</strong>治疗性、支持性、预防性、发展性</p>\n<p style=\"margin-top:8px\"><strong>心理社会治疗模式核心：</strong>\"人在情境中\"(PIE)，个人成长受生理、心理和社会三方面因素相互作用</p>\n<table><tr><th>三类诊断</th><th>含义</th><th>关键词</th></tr>\n<tr><td>缘由诊断</td><td>对服务对象困扰产生、变化过程的分析，考察个人历史</td><td>看历史</td></tr>\n<tr><td>分类诊断</td><td>对问题的生理、心理和社会三方面影响因素作出判断</td><td>看现状</td></tr>\n<tr><td>心理动态诊断</td><td>对服务对象人格各部分之间的互动关系进行评估</td><td>看内心</td></tr></table>\n<p style=\"margin-top:8px\"><strong>治疗技巧：</strong></p>\n<table><tr><th>类别</th><th>技巧</th><th>核心</th></tr>\n<tr><td rowspan=\"3\">非反思性直接治疗（重点在\"做\"）</td><td>支持</td><td>给予了解、接纳和同感——\"我理解你\"</td></tr>\n<tr><td>直接影响</td><td>直接表达态度和意见——\"我建议你\"</td></tr>\n<tr><td>探索-描述-宣泄</td><td>提供宣泄情绪机会——\"有什么就说出来吧\"</td></tr>\n<tr><td rowspan=\"3\">反思性直接治疗（重点在\"想\"）</td><td>现实情况反思</td><td>帮助客观正确理解目前实际状况</td></tr>\n<tr><td>心理动力反思</td><td>分析内心反应方式（情绪、认识逻辑、动机模式）</td></tr>\n<tr><td>人格发展反思</td><td>重新评价以往经历，调整人格缺陷</td></tr>\n<tr><td>间接治疗</td><td>环境与第三方干预</td><td>通过改善周围环境或辅导第三方间接影响</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点7-3：认知行为治疗模式 + 考点7-4：理性情绪治疗模式",
+    content: "<p><strong>认知行为治疗模式：</strong>认知、情绪、行为三者相互影响，改变其中任一个都能带动其他两个改变</p>\n<table><tr><th>意识层次</th><th>定义</th><th>举例</th></tr>\n<tr><td>意识</td><td>能清楚觉察到的想法</td><td>\"我今天要去上班\"</td></tr>\n<tr><td>自动念头</td><td>实际处境中快速流动的意识状态，伴有强烈情绪反应</td><td>看到老板时自动浮现\"我会被批评\"</td></tr>\n<tr><td>图式</td><td>对自己和周围环境的最基本认识</td><td>\"我不够好\"\"世界是危险的\"</td></tr></table>\n<p style=\"margin-top:6px\"><strong>核心技巧：</strong>苏格拉底式提问（对话式提问让案主\"顿悟\"）、认知重塑、结构化和心理教育、个案概念化、合作式治疗关系</p>\n<p style=\"margin-top:8px\"><strong>理性情绪治疗模式（ABC理论）：</strong>A=诱发事件 → B=信念/认知 → C=情绪和行为后果。核心：不是A导致C，而是B导致C！</p>\n<p><strong>非理性信念三大特征：</strong>绝对化（必须/一定要）、普遍化（几次失败就认为\"天生就是笨\"）、抽象化（忘带钥匙→永远粗心大意）</p>\n<p><strong>检查技巧：</strong>反映感受、角色扮演、冒险、识别 | <strong>辩论技巧：</strong>辩论、理性功课、放弃自我评价、自我表露、示范、替代性选择、去灾难化、想象</p>"
+   },
+   {
+    type: "green",
+    title: "考点7-5：任务中心模式 + 考点7-6：危机介入模式",
+    content: "<p><strong>任务中心模式五大要求：</strong>介入时间有限、目标清晰、服务简要、效果明显、过程精密。核心：解决问题是目标，任务是手段，关注服务对象自主性</p>\n<table><tr><th>三方面</th><th>内容</th></tr>\n<tr><td>清晰界定问题（4条件）</td><td>①知道问题存在 ②承认是问题 ③愿意处理 ④有能力处理并可在服务外尝试</td></tr>\n<tr><td>明确界定服务对象（2要求）</td><td>①愿意承担任务并承诺 ②处于正常生活状态，有自主能力</td></tr>\n<tr><td>合理界定任务（3因素）</td><td>①问题 ②解决能力 ③意愿</td></tr></table>\n<p style=\"margin-top:6px\"><strong>沟通两要素五功能：</strong>要素=有系统+有反应；功能=探究、组织、意识水平提升、鼓励、方向引导</p>\n<p style=\"margin-top:8px\"><strong>危机介入模式：</strong>危机=正常生活受意外破坏导致身心混乱状态。类型：普通生活经历（上学/工作/结婚）+特殊生活经历（地震/车祸/家庭破裂）</p>\n<p><strong>发展阶段：</strong>危机→解组（最混乱）→恢复→重组</p>\n<p><strong>六大原则：</strong>①及时处理 ②限定目标 ③输入希望 ④提供支持 ⑤恢复自尊 ⑥培养自主能力</p>\n<p><strong>运用技巧：</strong>迅速了解主要问题→快速作出危险性判断→有效稳定情绪→积极协助解决当前问题。危机具有双重性：是威胁也是成长契机</p>"
+   },
+   {
+    type: "red",
+    title: "考点7-7：人本治疗模式 + 考点7-8：家庭治疗模式",
+    content: "<p><strong>人本治疗模式（罗杰斯）：</strong>以当事人为中心，性本善有潜能。自我概念=服务对象对自己的看法。心理调适不良=外部评价与自我认知严重冲突</p>\n<p><strong>三大充分必要条件：</strong>①真诚一致（表里如一）②无条件积极关注（无条件接纳）③共情/同感（设身处地理解）</p>\n<p><strong>个案辅导关系六要素：</strong>表里如一、不评价、同感、无条件接纳、无条件的爱、保持独立性</p>\n<p style=\"margin-top:8px\"><strong>结构式家庭治疗模式（米纽秦）：</strong></p>\n<p><strong>病态家庭结构：</strong>纠缠与疏离（边界不清）、联合对抗（家庭联盟对抗）、三角缠（通过第三方沟通）、倒三角（权力倒置）</p>\n<p><strong>三类治疗技巧：</strong>①改变家庭看法（重演/集中焦点/感觉震撼）②改善家庭结构（划清界限/打破平衡/互动方式）③改变错误观察视角（建立合理观察视角/似是而非/强调优点）</p>\n<p><strong>家庭生命周期：</strong>形成期→发育期→扩展完成期→收缩期→解组期</p>\n<p style=\"margin-top:6px\"><strong>萨提亚家庭治疗模式：</strong>核心特点=对自尊的强调+关注经验的整合+注重感受的改变。治疗程序：追思往事→整理旧经验→整合新旧经验。沟通模式：讨好型/指责型/超理智型/打岔型/一致型</p>"
+   },
+   {
+    type: "orange",
+    title: "考点7-9至7-13：个案工作各阶段工作要求",
+    content: "<p><strong>六阶段：</strong>申请与接案→预估与问题分析→制定计划→开展服务→评估与结案</p>\n<table><tr><th>阶段</th><th>核心要点</th></tr>\n<tr><td><strong>接案</strong></td><td>鼓励改变、明确需求、确认受助身份。转介条件：问题不属本机构范围或对象在本机构服务区域外（需征得同意）。\"3+1+S\"原则：信息≤3点、一次只问一个问题、语速缓慢</td></tr>\n<tr><td><strong>预估</strong></td><td>横向（生理/心理/社会三维）+纵向（问题发展过程：何时开始、重要事件、做过哪些尝试）</td></tr>\n<tr><td><strong>计划</strong></td><td>目标必须可观察、可测量、积极正向。服务对象范围：以服务对象为主+重要他人为参与者+其他重要他人为支持者。协议可书面可口头</td></tr>\n<tr><td><strong>介入</strong></td><td>推进策略：从能做的开始→从愿意合作的着手→采取综合策略。专业角色：使能者/联系人/教育者/倡导者/治疗者。资源类型：正式资源vs非正式资源。链接方式：资源提供/发现/培育/需求表达/利益协调/权益保护</td></tr>\n<tr><td><strong>评估与结案</strong></td><td>可结案情况：①目标达到 ②问题未解决但对象可自行解决 ③专业关系不和谐 ④出现新问题需转介 ⑤不可预测因素。结案处置：预先告知→巩固进步→探讨问题→鼓励表达情绪→跟进服务</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点7-14：个案会谈技巧（三类技巧详解）",
+    content: "<table><tr><th>类别</th><th>技巧</th><th>含义</th></tr>\n<tr><td rowspan=\"4\">支持性技巧</td><td>专注</td><td>友好视线接触、开放姿势、专心态度</td></tr>\n<tr><td>倾听</td><td>用心聆听信息，理解感受</td></tr>\n<tr><td>同理心</td><td>设身处地体会内心感受</td></tr>\n<tr><td>鼓励</td><td>用口头和身体语言肯定积极表现</td></tr>\n<tr><td rowspan=\"3\">引导性技巧</td><td>澄清</td><td>明确模糊不清的经验和感受——\"您刚才说的意思是......吗？\"</td></tr>\n<tr><td>对焦</td><td>对偏离话题或宽泛讨论进行引导——\"您最想谈的是什么？\"</td></tr>\n<tr><td>摘要</td><td>将长段对话整理概括归纳要点</td></tr>\n<tr><td rowspan=\"5\">影响性技巧</td><td>提供信息</td><td>提供必要知识和技巧</td></tr>\n<tr><td>自我披露</td><td>选择性坦露自身经历或处事方式</td></tr>\n<tr><td>建议</td><td>提供改善生活的建设性意见</td></tr>\n<tr><td>忠告</td><td>指出某些行为的危害性和必须采取的行为</td></tr>\n<tr><td>对质</td><td>指出服务对象言行不一致的地方</td></tr></table>\n<p style=\"margin-top:6px\"><strong>会谈类型：</strong>建立关系会谈/收集资料会谈/诊断性会谈/治疗性会谈/一般性咨询会谈</p>"
+   },
+   {
+    type: "green",
+    title: "考点7-15至7-20：记录/收集资料/个案管理",
+    content: "<p><strong>记录：</strong>方式=文字/录音/录像；要求=基本格式+现在与过去+事实与推断；作用=跟进/评估/转介/机构评估/未来研究</p>\n<p><strong>收集资料方式：</strong>会谈（自我陈述/对答）、调查表（结构式/非结构式）、观察（参与/非参与）、现有资料（文献/实物）</p>\n<p style=\"margin-top:8px\"><strong>个案管理含义：</strong>专业社工评估服务对象及家庭需求，安排、协调、监督、评估和倡导一套包含多种项目的服务，满足复杂需求</p>\n<p><strong>三大特点：</strong>①服务对象遭遇多重问题 ②\"全貌\"工作方法 ③双重功能（协调实现合理配置+强调服务效率）</p>\n<p><strong>六大实施原则：</strong>①服务对象参与 ②服务评估（核心工作）③服务协调 ④资源整合 ⑤包裹式服务与专业合作 ⑥服务监督</p>\n<p><strong>工作流程：</strong>个案发掘与转介→预估和选择→个案计划与执行（包裹式服务=治疗计划+服务计划）→监督和评估→结案</p>\n<p><strong>社工角色：</strong>教育者、协调者、倡导者（争取资源/帮助系统持续介入/调整过高要求）</p>"
+   }
+  ]
+ },
+ {
+  id: 8,
+  title: "小组社会工作服务方法",
+  pages: 19,
+  cards: [
+   {
+    type: "orange",
+    title: "考点8-1：小组工作特点与功能 + 考点8-2：四种类型",
+    content: "<p><strong>五大特点：</strong>①组员问题共同性或相似性 ②组员民主参与 ③运用小组治疗性因素 ④注重小组动力</p>\n<p><strong>四大功能：</strong>塑造平等意识和共同体归属感；提供自我改变及\"被肯定\"的社会场境；创造相互帮助共同成长的学习机会；打造增能的社会支持网络</p>\n<table><tr><th>小组类型</th><th>核心目标</th><th>举例</th><th>快速判断</th></tr>\n<tr><td>教育小组</td><td>获得新信息、掌握新技术</td><td>老年人防跌倒小组、家长技能训练</td><td>要学习技能吗？</td></tr>\n<tr><td>成长小组</td><td>了解、认识和探索自己</td><td>大学生成长小组、人际沟通小组</td><td>要自我提升吗？</td></tr>\n<tr><td>支持小组</td><td>因共同经历聚在一起互助</td><td>空巢老人/残障人士/单亲母亲/癌症患者</td><td>有共同困境吗？</td></tr>\n<tr><td>治疗小组</td><td>缓解症状、减少或消除情感痛苦、恢复功能</td><td>美沙酮治疗小组、社交焦虑障碍认知行为治疗小组</td><td>有临床诊断吗？</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点8-3至8-6：四种主要模式",
+    content: "<table><tr><th>维度</th><th>社会目标模式</th><th>治疗模式</th><th>互动模式</th><th>发展模式</th></tr>\n<tr><td>理论基础</td><td>参与意识与增能理论</td><td>精神分析、行为治疗等</td><td>系统理论、场域理论</td><td>发展心理学、小组动力学</td></tr>\n<tr><td>关注焦点</td><td>\"社会\"（社区、社会问题）</td><td>\"病症\"（个人问题和症状）</td><td>\"关系\"（组员间互动过程）</td><td>\"潜能\"（个人成长可能性）</td></tr>\n<tr><td>社工角色</td><td>影响者</td><td>治疗者、专家</td><td>协调者、使能者</td><td>使能者</td></tr>\n<tr><td>实施原则</td><td>培养社会意识/提升参与行动力/培养骨干/目标一致</td><td>综合性/建构性/个别与共同结合</td><td>开放性互动/平等性互动/面对面互动</td><td>积极参与原则/使能者原则</td></tr></table>\n<p style=\"margin-top:6px\"><strong>快速判断四步法：</strong>有临床诊断？→治疗模式 | 要改变社区/社会？→社会目标模式 | 有共同困境？→互动模式 | 强调个人发展？→发展模式</p>"
+   },
+   {
+    type: "green",
+    title: "考点8-7至8-11：小组工作五个阶段（核心考点）",
+    content: "<table><tr><th>阶段</th><th>组员特征</th><th>社工核心任务</th><th>社工角色</th></tr>\n<tr><td><strong>准备阶段</strong></td><td>无（筹备中）</td><td>收集资料→评估需求→确定目标→确定性质主题→考虑类型规模时间场所→撰写计划书→招募筛选组员→准备资源</td><td>—</td></tr>\n<tr><td><strong>开始阶段</strong></td><td>矛盾心理、小心谨慎试探、沉默被动、对社工依赖</td><td>协助彼此认识→澄清目标→建立信任关系→形成规范签订契约→初步建立凝聚力</td><td>领导者、联结者、示范者（中心位置）</td></tr>\n<tr><td><strong>转折阶段</strong></td><td>对小组有认同感、互动中抗拒与防卫、角色竞争冲突</td><td>处理防卫抗拒→协调处理冲突（焦点回归法：将问题抛给组员自己解决）→保持整体目标意识→关注特殊组员→促进动力形成</td><td>协助者、引导者（向边缘转移）</td></tr>\n<tr><td><strong>成熟阶段</strong></td><td>凝聚力最强、关系亲密、充满信心希望、结构趋于稳定</td><td>维持良好互动→协助认知重建→鼓励尝试新行为→鼓励互助互惠→引导目标实现</td><td>资源链接者、促进者、引导支持者（边缘位置）</td></tr>\n<tr><td><strong>结束阶段</strong></td><td>浓重离别情绪（逃避/退化）、关系结构弱化</td><td>处理离别情绪→巩固经验运用于实际→做好评估→处理遗留→安排跟进</td><td>引导者、领导者、评估者（回到中心-U型轨迹）</td></tr></table>\n<p style=\"margin-top:6px\"><strong>社工角色U型轨迹：</strong>中心（开始）→边缘（成熟）→中心（结束）</p>"
+   },
+   {
+    type: "red",
+    title: "考点8-12：沟通与互动技巧",
+    content: "<p><strong>与组员沟通的7个技巧：</strong></p>\n<ol><li>营造轻松安全氛围——热情友善语言和亲切表情</li><li>专注与倾听——语言+非语言表达尊重</li><li>积极回应——复述组员内容使其感觉被理解</li><li>适当自我表露——选择性分享亲身经历</li><li>对信息进行磋商——对含义不明发言耐心协商</li><li>适当帮助梳理——非评判性整理发言</li><li>及时进行小结——归纳散乱信息复述主要观点</li></ol>\n<p style=\"margin-top:6px\"><strong>促进组员之间沟通的5个技巧：</strong>①提醒组员相互倾听 ②鼓励组员相互表达（\"此时此地\"技术）③帮助组员相互理解 ④促进组员相互回馈 ⑤示范引导（社工做样板）</p>"
+   },
+   {
+    type: "orange",
+    title: "考点8-13：小组讨论技巧（16种）",
+    content: "<table><tr><th>技巧</th><th>核心</th><th>技巧</th><th>核心</th></tr>\n<tr><td>开场</td><td>介绍成员、引出主题</td><td>了解</td><td>观察组员认知情绪行为</td></tr>\n<tr><td>提问（5种）</td><td>封闭式/深究型/重新定向型/反馈型/开放式</td><td>鼓励</td><td>关注内向者，以眼神鼓励</td></tr>\n<tr><td>限制</td><td>垄断/跑题时切断话题或限定时间</td><td>示范</td><td>演示应对方法供观摩</td></tr>\n<tr><td>澄清</td><td>引导模糊不清陈述更详细表达</td><td>聚焦</td><td>话题游离时协助回到重心</td></tr>\n<tr><td>总结</td><td>段落结束时整理归纳要点</td><td>催化</td><td>冷场时强力推动互动</td></tr>\n<tr><td>联结</td><td>把零散经验串联成共同经验</td><td>沉默（5种）</td><td>3秒强力停顿/疑问式/笔记式/共情式/总结式</td></tr>\n<tr><td>中立</td><td>不当裁判，平衡各方观点</td><td>摘述</td><td>主题切换时简要摘要并征求确认</td></tr>\n<tr><td>引导</td><td>把控程序+处理冲突（民主表决）</td><td>讨论结束</td><td>归纳形成全面结论，指出应用方法</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点8-14：介入技巧 + 考点8-15：评估技巧",
+    content: "<p><strong>介入技巧（三个层面）：</strong></p>\n<table><tr><th>层面</th><th>核心内容</th></tr>\n<tr><td>对小组组员（一对一）</td><td>促进个体自我改变、促进组员间相互学习、改善个体环境</td></tr>\n<tr><td>对小组整体（整体动力）</td><td>改变沟通和互动模式（鼓励沉默者/限制垄断者）、改变小组对组员的吸引力、有效利用小组整合动力、改变小组文化</td></tr>\n<tr><td>改变小组外部环境</td><td>加大机构支持力度、链接机构之间网络、提升居民社区意识</td></tr></table>\n<p style=\"margin-top:8px\"><strong>评估技巧（四种类型）：</strong></p>\n<table><tr><th>按研究方法</th><th>内容</th><th>按服务方法</th><th>内容</th></tr>\n<tr><td>过程评估</td><td>对全程评估，分析促进/阻碍因素</td><td>组前计划评估</td><td>评估设计和计划过程</td></tr>\n<tr><td>结果评估</td><td>结束时收集评价，检测目标达成</td><td>需求评估</td><td>整体需求+组员需求+环境需求</td></tr>\n<tr><td></td><td></td><td>过程评估</td><td>动态监测，调整计划</td></tr>\n<tr><td></td><td></td><td>效果评估</td><td>是否完成预定目标和任务</td></tr></table>\n<p style=\"margin-top:6px\"><strong>常用测量工具：</strong>小组记录（过程式/摘要式/问题导向/录音录像）、标准化量表、问卷、行为计量、日志日记、自我报告</p>"
+   }
+  ]
+ },
+ {
+  id: 9,
+  title: "社区社会工作服务方法",
+  pages: 21,
+  cards: [
+   {
+    type: "orange",
+    title: "考点9-1：社区工作含义与特点 + 考点9-2：目标分类",
+    content: "<p><strong>含义：</strong>社工运用专业知识和技巧，通过组织和动员社区居民参与有计划的集体行动，界定社区需要、解决社区问题、改善生活环境、提高生活质量的过程。六大特征：专业社工介入、多种方法、多元化对象、集体行动、以解决社会问题为目标、以全过程人民民主为指导思想</p>\n<table><tr><th>四大特点</th><th>核心含义</th><th>典型案例</th></tr>\n<tr><td>分析问题视角更具结构取向</td><td>问题产生并非完全源于个人，而是与社区环境、社会制度密切相关</td><td>养老难不是因为老人没存钱，而是社会养老体系不完善</td></tr>\n<tr><td>介入问题层面更为宏观</td><td>政府、社会均有责任提供资源</td><td>完善社区养老服务设施</td></tr>\n<tr><td>关注资源和权力合理分配</td><td>维护困难群体权利</td><td>为特困老人减免电梯安装费</td></tr>\n<tr><td>富有批判和反思精神</td><td>善于从社会结构、政策、制度角度分析问题</td><td>发现资源分配不公，推动政策调整</td></tr></table>\n<p style=\"margin-top:6px\"><strong>任务目标vs过程目标：</strong>任务目标=解决特定具体问题（修桥铺路，显性/短期/具体）；过程目标=培养居民能力（协商/民主决策/自我管理，隐性/长期/能力的）</p>"
+   },
+   {
+    type: "blue",
+    title: "考点9-3至9-6：社区工作四大模式",
+    content: "<table><tr><th>模式</th><th>底层逻辑</th><th>核心重点</th><th>社工角色</th></tr>\n<tr><td><strong>邻里互助模式</strong></td><td>靠人情：相信邻里关系是最自然可持续的力量</td><td>建立互助网络，让邻居帮邻居。实施策略：团结邻里、建立邻里支持网络、培育社区骨干、促进资源链接</td><td>促进者、赋能者、联结者、守护者</td></tr>\n<tr><td><strong>组织动员模式</strong></td><td>靠制度：依托党建和自治组织解决社区公事</td><td>把个人困扰变成公共议题解决。核心：\"主导+协助\"机制（居委会主导/社工协助）。策略：问题识别与议题转化、参与结构设计、能力建设与集体赋权、资源动员与协同行动</td><td>协助者、专业支持者、资源链接者、能力建设者</td></tr>\n<tr><td><strong>关爱照顾模式</strong></td><td>靠制度化支撑体系：正式制度与非正式网络的结合</td><td>帮老弱病残制定照顾计划。\"在社区中照顾，而非在机构中隔离\"。策略：评估与照顾计划、建立照顾网络、支持照顾者（喘息服务）、促进社区融合</td><td>照顾管理者、资源链接者、支持者、倡导者、能力建设者</td></tr>\n<tr><td><strong>教育培训模式</strong></td><td>靠脑子：相信教育能促发展</td><td>意识觉醒与能力赋权。设计4原则：相关性/实用性/渐进性/灵活性。策略：需求评估与课程设计、多元化教育活动、培养社区教育者、营造学习型社区文化</td><td>教育者、学习促进者、资源提供者、能力评估者、倡导者</td></tr></table>"
+   },
+   {
+    type: "green",
+    title: "考点9-7至9-11：社区工作方法的运用（五步骤）",
+    content: "<p><strong>第一步：认识社区</strong></p>\n<p>①基本情况分析：地理环境/人口状况/资源（公共设施/教育/医疗/组织/金融/商业）/权力结构（街道办/党组织/居委会/业委会/物业）/文化特色</p>\n<p>②问题分析：描述问题→界定问题→明确范围→找出起源和动力</p>\n<p>③需要分析四类型：规范型需要（专家标准）/感觉型需要（居民说出来）/表达型需要（通过行动展现，如排队等候）/比较型需要（与其他对比）</p>\n<p style=\"margin-top:6px\"><strong>第二步：培育组织</strong>（建立→管理→最终实现自我管理）</p>\n<p><strong>第三步：制定计划</strong>（头脑风暴→评估策略三指标：符合性/可接受性/可行性→SWOT筛选→设计方案）</p>\n<p><strong>第四步：实施计划</strong>——资源管理四环节：资源分析（盘点摸底）→资源开发（向外求）→资源链接（搭桥，正式链接通过会议契约合同/非正式链接靠交情）→资源维系（细水长流）</p>\n<p><strong>第五步：评估</strong>——过程评估（怎么做的）/结果评估（做成了什么）/效益评估（值不值得）</p>"
+   },
+   {
+    type: "red",
+    title: "考点9-12：建立和发展社区关系的技巧",
+    content: "<p><strong>了解组织运作：</strong>正式（外显）模式=成文规定/组织章程；非正式（内隐）模式=实际决策/权力关系/办事风格</p>\n<p style=\"margin-top:6px\"><strong>组织间三种关系类型：</strong></p>\n<table><tr><th>关系类型</th><th>特征</th><th>交往准则</th><th>举例</th></tr>\n<tr><td>交换关系</td><td>平等互惠，互相帮忙受益对等</td><td>澄清期望</td><td>企业出钱，社工帮做公益宣传</td></tr>\n<tr><td>权力依赖关系</td><td>不对等，一方掌握核心资源</td><td>维持利诱/压力</td><td>政府给经费，社工按要求交付</td></tr>\n<tr><td>授权式关系</td><td>依据政策法规规定必须交往</td><td>寻找共同利益+澄清规范</td><td>社工机构与司法所/戒毒所</td></tr></table>\n<p style=\"margin-top:6px\"><strong>组织接触技巧：</strong>注意形象平衡统一、增加接触机会、求同存异加强沟通</p>\n<p><strong>组织间交往准则：</strong>尽早交往、利益共享、签订协议、主动维系</p>"
+   },
+   {
+    type: "orange",
+    title: "考点9-13：发展社区支持网络 + 考点9-14：议事协商技巧",
+    content: "<p><strong>发展社区支持网络：</strong></p>\n<p>网络形态：广度/强度 | 网络功能：工具性支持（资源/人力）/情感性支持（关怀/信任）</p>\n<p>建立策略：个人网络（动员家人朋友邻居）/志愿者联系网络（一对一配对）/互助网络（相同问题互助小组）/邻里协助网络（举办活动强化联系）</p>\n<p>自助小组发展：联结→鼓励与正面强化→组织活动与体验式学习→同辈榜样</p>\n<p style=\"margin-top:8px\"><strong>社区议事协商：</strong></p>\n<p><strong>罗伯特议事规则12条核心：</strong>动议中心/主持中立/机会均等/立场明确/发言完整/面对主持/限时限次/一时一件/遵守裁判/文明表达/充分辩论/多数裁决</p>\n<p><strong>会议三阶段：</strong>会前准备（明确议题/场地材料/人员邀请并公示）→会议组织（议程设计/主持人中立/分组讨论）→会后跟进（决议公示与监督/反馈与改进）</p>\n<p><strong>会议主持技巧：</strong>开场→讨论引导（积极倾听/提问邀请发言/聚焦议题/平衡发言机会）→应对冲突与分歧（保持中立/引导理性表达/归纳共同点）→总结与表决</p>"
+   },
+   {
+    type: "blue",
+    title: "考点9-15：动员群众的技巧",
+    content: "<p><strong>动员方式：</strong></p>\n<table><tr><th>途径</th><th>知道姓名及联络</th><th>不知道姓名及联络</th></tr>\n<tr><td>直接接触</td><td>信件、家访、电话联络</td><td>街头宣传站、逐户拜访、户外喊话、居民大会</td></tr>\n<tr><td>间接接触</td><td colspan=\"2\">大众传媒、展板、广告、宣传册、海报、横幅等</td></tr></table>\n<p style=\"margin-top:6px\"><strong>选择动员方法考虑四因素：</strong>参加动员的人力资源（人力够→面对面，不够→间接）/事务是否已引起广泛关注（关注度高→简单宣传，低→先建关系）/动员对象覆盖范围（范围广→展板广告媒体，窄→家访）/动员对象参与动机（动机强→简单动员，弱→面对面）</p>\n<p style=\"margin-top:6px\"><strong>说服居民参与的6个技巧：</strong>建立信任基础→激发参与动机→降低参与门槛→借助榜样力量→营造参与氛围→及时反馈与激励</p>\n<p style=\"margin-top:6px\"><strong>注意事项：</strong>不要言过其实、不宜用力不足也不宜用力过猛、注意分辨真实想法（口是心非）、不要与持相反意见的居民争辩</p>"
+   }
+  ]
+ },
+ {
+  id: 10,
+  title: "社会工作服务的管理",
+  pages: 17,
+  cards: [
+   {
+    type: "orange",
+    title: "考点10-1：社会工作服务项目策划（SMART+六大标准）",
+    content: "<p><strong>策划三步走：</strong>问题认识与分析→目标制定→项目安排</p>\n<p><strong>问题认识：</strong>问题认识工作表（What/Where/Who/When/How）+分支法（全面性问题→明确问题→原因）</p>\n<p><strong>需要评估四圈层：</strong>最外圈=全部人口→第二圈=处于危机中的人→第三圈=目标对象→最里圈=实际可获得服务的求助者</p>\n<p style=\"margin-top:6px\"><strong>SMART原则：</strong>具体(Specific)、可测量(Measurable)、可实现(Achievable)、相关性(Relevant)、有时限(Time-bound)</p>\n<p><strong>方案筛选六大标准：</strong></p>\n<table><tr><th>标准</th><th>核心要义</th><th>标准</th><th>核心要义</th></tr>\n<tr><td>效率</td><td>投入产出比</td><td>效果</td><td>目标实现度</td></tr>\n<tr><td>可行性</td><td>机构执行能力</td><td>重要性</td><td>必要程度</td></tr>\n<tr><td>公平</td><td>覆盖均衡性</td><td>附加结果</td><td>意外正面/负面效应</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点10-2：项目实施（七大关键环节）",
+    content: "<table><tr><th>环节</th><th>核心内容</th><th>具体方法</th></tr>\n<tr><td>①建立信任关系</td><td>与社区\"两委\"建立信任</td><td>寻求共同利益、保持尊重真诚、建立定期沟通机制、加强日常互动</td></tr>\n<tr><td>②服务对象招募</td><td>吸引符合条件对象参与</td><td>项目宣传、社会动员、走访居民、线上招募、电话/微信联系</td></tr>\n<tr><td>③场所使用管理</td><td>规范使用社区配置场地</td><td>预约使用、爱护设施、文明使用、安全检查</td></tr>\n<tr><td>④进度管理</td><td>确保各部分按计划推进</td><td>收集进度报告反馈、实地检查指导、召开联席会</td></tr>\n<tr><td>⑤产出管理</td><td>确保产出符合策划要求</td><td>关注数量、质量、短期效果和长远影响</td></tr>\n<tr><td>⑥风险管理</td><td>识别应对实施风险</td><td>进度风险+财务风险；预估风险、制定应急计划</td></tr>\n<tr><td>⑦财务管理</td><td>执行预算控制支出</td><td>掌握经费使用、保证经费安全、严格按规定收支</td></tr></table>"
+   },
+   {
+    type: "green",
+    title: "考点10-3：项目评估（四维度+四方法+四原则）",
+    content: "<p><strong>四大评估维度：</strong></p>\n<p>①方案评估——专业性、可行性；策划是否专业规范、逻辑性、服务对象界定、需求调查、预算合理性</p>\n<p>②实施评估——人员配备、物资配置、专业价值理念运用、理论运用、方法运用</p>\n<p>③管理评估——行政管理/专业规范管理/进度管理/质量体系与督导/风险管理与应急预案/资金管理</p>\n<p>④成效评估——目标实现程度/满意度评估/社会效益（影响力+可持续性+可推广性）</p>\n<p style=\"margin-top:6px\"><strong>四大评估方法：</strong>资料分析法、观察法、问卷法、访谈法</p>\n<p><strong>四大评估原则：</strong>客观性、专业性、系统性、可操作性</p>"
+   },
+   {
+    type: "red",
+    title: "考点10-4至10-5：机构规划与运营",
+    content: "<p><strong>机构三层规划：</strong></p>\n<table><tr><th>规划类型</th><th>时间跨度</th><th>制定主体</th><th>内容</th></tr>\n<tr><td>使命宣言</td><td>长期（无具体期限）</td><td>决策者和高层管理者</td><td>机构信念、价值观、社会地位</td></tr>\n<tr><td>策略性计划</td><td>中期（3~5年）</td><td>中高层和中层管理者</td><td>整体目标和方向</td></tr>\n<tr><td>运作性计划</td><td>短期（通常1年）</td><td>中层和基层管理者</td><td>具体可测量的年度行动计划</td></tr></table>\n<p style=\"margin-top:6px\"><strong>运营四大功能环节：</strong>授权（合理下放职权）→协调（统一行动方向）→沟通（信息有效传递）→控制（确保目标达成=检查/监督/纠偏）</p>\n<p><strong>三种团队类型：</strong>多功能型团队（多专业/同等级共同完成任务，如个案管理）→问题解决型团队（每周开会讨论改进）→自我管理型团队（10-16人自然形成，集计划/指导/监督/控制于一体，如社工站）</p>\n<p><strong>公信力五交代：</strong>财务交代+政治交代+专业交代+服务交代+行政交代</p>"
+   },
+   {
+    type: "orange",
+    title: "考点10-6至10-8：人力资源管理/资源筹措/财务管理",
+    content: "<p><strong>领导方式：</strong>民主型为主——争取员工合作、善用权威、引导与沟通、维持纪律与督导训练、发挥团队精神</p>\n<p><strong>激励四策略：</strong>①了解个体差异根据特点分配任务 ②用目标引导增进工作兴趣（工作轮换/拓展/丰富化）③提供参与决策机会 ④协助制定职业生涯计划</p>\n<p style=\"margin-top:6px\"><strong>资金来源：</strong>政府资助、社会捐助、低偿服务</p>\n<p><strong>五种筹资方法：</strong>项目申请（政府/基金会申请书）、公益众筹（互联网平台展示募集）、私人恳请（面对面会谈请求捐款）、电话劝募（短期密集电话拜访）、特别事件筹资活动（义卖/演唱会/记者会）</p>\n<p style=\"margin-top:6px\"><strong>三种财务预算法：</strong>①单项预算法——以当年预算为基准规划来年，渐进式 ②方案预算法——以某项活动计划为基础，按方案列开支 ③零基预算法——以\"没有钱\"为出发点，根据实际需要编制</p>"
+   }
+  ]
+ },
+ {
+  id: 11,
+  title: "社会工作服务督导",
+  pages: 13,
+  cards: [
+   {
+    type: "orange",
+    title: "考点11-1：督导含义与对象 + 考点11-2：督导类型",
+    content: "<p><strong>督导含义：</strong>资深社会工作者对社会工作从业人员进行督促、训练、指导。目标：保障服务对象权益、保证专业服务品质、促进督导对象成长、实现组织服务承诺、推动行业发展</p>\n<p><strong>督导对象四类：</strong>新进社工/经验不足初级社工/实习生/非正式人员（志愿者）</p>\n<p><strong>督导者要求：</strong>具备从业资格、不少于5年该领域实务经验、掌握专业知识技能和政策法规、掌握督导方法与技巧、每年接受不少于90学时继续教育</p>\n<table><tr><th>督导类型</th><th>督导者角色</th><th>强调</th><th>专业责任</th><th>特点</th></tr>\n<tr><td>师徒式</td><td>师傅</td><td>学习过程</td><td>督导对象承担更多</td><td>传统、注重传承</td></tr>\n<tr><td>训练式</td><td>教育者</td><td>学习过程</td><td>督导者承担更多</td><td>教学性强</td></tr>\n<tr><td>管理式</td><td>上级/主管</td><td>服务完成及质量</td><td>督导者承担更多</td><td>上下级关系</td></tr>\n<tr><td>咨询式</td><td>纯粹咨询角色</td><td>服务完成及质量</td><td>督导对象承担更多</td><td>无直接责任</td></tr></table>\n<p style=\"margin-top:6px\"><strong>督导者多重角色：</strong>缓冲器、倡导者（维护权益/参与政策规划）、机构变迁人</p>"
+   },
+   {
+    type: "blue",
+    title: "考点11-3：三大督导功能 + 考点11-4：督导原则",
+    content: "<table><tr><th>维度</th><th>行政功能</th><th>教育功能</th><th>支持功能</th></tr>\n<tr><td>关注点</td><td>组织管理障碍</td><td>知识与技能不足</td><td>情感上的障碍</td></tr>\n<tr><td>提供</td><td>渠道和资源，协调完成工作</td><td>工作所需知识和技能</td><td>心理和情感支持</td></tr>\n<tr><td>权力来源</td><td>地位、奖赏及惩罚能力</td><td>专业知识和技巧</td><td>友情和关怀，正面工作关系</td></tr>\n<tr><td>强调</td><td>效率</td><td>称职和胜任力</td><td>了解组织和树立正确工作态度</td></tr></table>\n<p style=\"margin-top:8px\"><strong>三大督导原则：</strong>①促进服务机构目标实现（最核心=为服务对象提供有效和高质量服务）②提供支持并要求持续反思 ③促进督导者自我完善</p>\n<p><strong>督导对象四大压力来源：</strong>来自服务对象/来自工作/来自服务机构行政压力/来自社会对社会工作认识的压力</p>"
+   },
+   {
+    type: "green",
+    title: "考点11-5：督导内容（行政性+教育性+支持性）",
+    content: "<p><strong>行政性督导内容：</strong>招募和选择→安置和引导新社工→工作计划和分配→工作授权、协调与沟通→工作监督、总结和评估</p>\n<p style=\"margin-top:6px\"><strong>教育性督导内容（10项）：</strong>①教导服务对象群的特殊知识（生理心理特点）②教导社会问题的知识 ③教导工作过程的知识 ④教导工作者本身的知识（自我觉醒）⑤教导服务机构的知识 ⑥提供专业性建议和咨询 ⑦教导时间管理技巧 ⑧教导沟通技巧 ⑨培养价值伦理抉择能力 ⑩发展压力管理培训课程</p>\n<p style=\"margin-top:6px\"><strong>支持性督导内容（4项）：</strong>①疏导情绪——协助适应和处理挫折/不满/失望/焦虑 ②给予关怀——让被督导者有安全感并愿意尝试新工作 ③发现成效——激发工作情绪和士气 ④寻求满足——给予满足感和价值感，促进专业认同</p>"
+   },
+   {
+    type: "red",
+    title: "考点11-6：四种督导方式",
+    content: "<table><tr><th>方式</th><th>优点</th><th>缺点</th></tr>\n<tr><td><strong>个别督导</strong>（最传统，一对一面对面定期讨论）</td><td>不受干扰充分讨论；仔细检查工作记录；掌握工作进度；提供充分示范</td><td>仅受一位督导信息可能无助；容易成为共同谋划关系；没机会接触其他督导者</td></tr>\n<tr><td><strong>团体督导</strong>（小组讨论方式）</td><td>减少盲点和偏见；有机会向同辈学习；可充分角色扮演；节省时间经费人力</td><td>时间不足；隐藏忽视问题；形成竞争；容易冲突，隐秘性较低</td></tr>\n<tr><td><strong>同辈督导</strong>（≤7人，无权威）</td><td>专家权威降到最低；方便安排时间；不需要付费；有经验者最有收获</td><td>成员无最终权利义务；彼此避免争论；部分成员无法分享；有时形成同谋</td></tr>\n<tr><td><strong>现场观摩督导</strong></td><td>直观体验、即时反馈、理论联系实践</td><td>时间地点限制、深度不足、个性化不够</td></tr></table>"
+   },
+   {
+    type: "orange",
+    title: "考点11-7至11-9：督导过程与技巧",
+    content: "<p><strong>督导通用技巧：</strong>①相互契合——持续对话探索彼此定位，寻求问题和面对要处理的问题 ②订立协议——每次督导更新双方要求和期望 ③开展话题——由简入难/包容/专注聆听/提问/保持沉默 ④同感与分享感受——最基本最重要技巧 ⑤要求努力工作和分享资料 ⑥督导会谈结束技巧</p>\n<p style=\"margin-top:6px\"><strong>个别督导技巧：</strong>聆听→补充→提出疑问→进行评价→提出建议。注意事项：诚恳倾听、仔细研究批阅工作记录、接纳态度、评价建议语气委婉、及时提供示范</p>\n<p style=\"margin-top:6px\"><strong>团体督导主持技巧：</strong>熟悉成员建立关系→引导集中注意力→促使自动自发提出问题→充分准备但弹性修正→敏锐察觉潜在感受→对感性理性成员善加引导→作\"段落结论\"结束时归纳清晰具体结论</p>\n<p style=\"margin-top:6px\"><strong>同辈督导组成技巧：</strong>价值共同性（观点可不同）、≤7人、签订明确契约（周期/地点/时长/程序/角色分工）、注意正负反馈、每三个月全面总结一次</p>\n<p style=\"margin-top:6px\"><strong>现场观摩督导：</strong>前期筹备（明确目标/精选观摩服务/制定方案/提前通知）→现场组织（专人引导/现场记录/互动交流）→复盘六步骤（明确目标→回顾关键环节→分析优缺点→深度互动反馈→制定改进计划→总结经验）</p>"
+   }
+  ]
+ },
+ {
+  id: 12,
+  title: "志愿服务",
+  pages: 15,
+  cards: [
+   {
+    type: "orange",
+    title: "考点12-1：志愿服务特点 + 考点12-2：理论基础",
+    content: "<p><strong>四大特点（注意辨析）：</strong></p>\n<ul><li>自愿性≠可随时退出无责任——自愿参与但需遵守承诺</li><li>无偿性≠完全免费——合理的交通、餐饮补贴及运营支出是必要保障</li><li>公益性≠亲友互助——服务对象不应是具有亲缘关系或直接利害关系的特定个人</li><li>组织性≠必须有法人资质——可以是非正式小组，但需有基本组织框架</li></ul>\n<p style=\"margin-top:6px\"><strong>志愿服务三维度分类：</strong>时间维度（常规性/临时性）、组织化程度（个人自发/非正式组织/正式组织）、专业程度（专业志愿服务/一般志愿服务）</p>\n<p style=\"margin-top:8px\"><strong>理论基础（三学科六理论）：</strong></p>\n<table><tr><th>学科</th><th>理论</th><th>核心解释</th></tr>\n<tr><td>心理学</td><td>需要层次理论</td><td>志愿服务满足较高层次心理需要：归属与爱→尊重→自我实现</td></tr>\n<tr><td>心理学</td><td>自我决定理论</td><td>三种基本心理需求：自主性+胜任感+联结感</td></tr>\n<tr><td>社会学</td><td>社会交换理论</td><td>志愿者感知回报>成本时持续参与</td></tr>\n<tr><td>社会学</td><td>社会资本理论</td><td>志愿服务既是社会资本的驱动也是产出（增强信任与互惠规范）</td></tr>\n<tr><td>政治学</td><td>公民参与理论</td><td>志愿服务是公民参与重要形式，将\"旁观者\"转变为\"行动者\"</td></tr>\n<tr><td>政治学</td><td>社会治理理论</td><td>志愿服务组织是社会治理的重要参与者与合作伙伴</td></tr></table>"
+   },
+   {
+    type: "blue",
+    title: "考点12-3：志愿服务四大功能 + 考点12-4：志愿者规范管理",
+    content: "<p><strong>四大功能层面：</strong></p>\n<table><tr><th>层面</th><th>具体功能</th></tr>\n<tr><td>个体层面</td><td>增强身心健康、促进社会融入、满足精神追求、促进全面发展（可转移技能+道德品质）</td></tr>\n<tr><td>社会层面</td><td>促进公共服务供给（弥补政府与市场不足）、积累社会资本、推动社会文明进步</td></tr>\n<tr><td>文化层面</td><td>倡导利他主义、增强社会责任感、践行社会主义核心价值观</td></tr>\n<tr><td>经济层面</td><td>助力国民经济发展（人力资本积累）、节约公共财政支出</td></tr></table>\n<p style=\"margin-top:8px\"><strong>志愿者规范管理六环节：</strong>志愿岗位规划（岗位说明书）→志愿者招募与甄选（普通岗位简化/专业岗位面试+背景核查）→志愿者培训（岗前/在岗/进阶）→志愿者督导（行政性/教育性/支持性）→志愿者保障与激励（物资设备/安全保障；精神+物质+发展）→志愿者退出（主动退出：离职面谈/服务证书/保持联系→组织劝退：先提醒辅导→若无改善启动退出程序）</p>"
+   },
+   {
+    type: "green",
+    title: "考点12-5：志愿者差异化管理策略",
+    content: "<table><tr><th>维度</th><th>类型</th><th>管理重点</th><th>培训侧重</th><th>督导侧重</th><th>激励侧重</th></tr>\n<tr><td rowspan=\"2\">参与类型</td><td>短期志愿者</td><td>快速上手简化培训+即时激励</td><td>基本规范、安全事项</td><td>简化督导</td><td>即时反馈、荣誉证书</td></tr>\n<tr><td>长期志愿者</td><td>系统培训+持续督导+清晰成长路径</td><td>专业技能、进阶培训</td><td>定期密集督导</td><td>成长机会、组织归属感</td></tr>\n<tr><td rowspan=\"2\">专业背景</td><td>专业志愿者</td><td>尊重专业判断，提供自主空间</td><td>组织文化、协作规范</td><td>尊重自主权</td><td>专业成就感、社会影响力</td></tr>\n<tr><td>非专业志愿者</td><td>详细培训+密集督导，辅助性工作</td><td>详细操作指南</td><td>密集督导</td><td>学习成长、社交归属</td></tr>\n<tr><td rowspan=\"3\">发展阶段</td><td>新手志愿者</td><td>明确指导+频繁反馈</td><td>基础知识、操作流程</td><td>每周一次</td><td>鼓励认可、快速反馈</td></tr>\n<tr><td>成熟志愿者</td><td>赋予更多责任（带领新人/参与项目设计）</td><td>团队协调、项目管理</td><td>每月一次</td><td>晋升机会、更大责任</td></tr>\n<tr><td>资深志愿者</td><td>邀请参与组织治理</td><td>战略规划、领导力</td><td>按需沟通</td><td>决策参与、组织影响力</td></tr></table>"
+   },
+   {
+    type: "red",
+    title: "考点12-6：志愿服务项目全流程管理",
+    content: "<p><strong>四阶段管理：</strong></p>\n<table><tr><th>阶段</th><th>核心任务</th><th>关键工具/方法</th></tr>\n<tr><td>规划与设计</td><td>需求评估+方案设计</td><td>社区走访/问卷调查/利益相关方访谈；目标树/逻辑框架法/理论模型；方案撰写（背景/目标/活动/预算/风险评估）</td></tr>\n<tr><td>执行与协调</td><td>将计划转化为行动</td><td>志愿者招募配置；甘特图/里程碑管理/定期项目会议；多方协调（政府/社区/捐赠方/服务对象）</td></tr>\n<tr><td>监测与评估</td><td>保障质量+检验成效</td><td>投入指标（志愿者数量/时长/资金）/活动指标（次数/覆盖人数/质量评分）/产出指标（完成任务/满意度）；前后对比/对照组设计/参与式评估</td></tr>\n<tr><td>总结与传播</td><td>扩大社会影响</td><td>项目成果梳理/项目反思/传播策略</td></tr></table>\n<p style=\"margin-top:8px\"><strong>三类特殊项目管理要点：</strong>大型活动类（提前3-6月/四级分层管理/标准化操作手册/强化沟通/彩排模拟/关注体验）持续服务类（稳定性管理/关系维系/节奏管理/持续督导/成果可见）应急救援类（平时预备/快速动员/安全保障/分阶段管理/心理关怀/与专业力量协同）</p>"
+   },
+   {
+    type: "orange",
+    title: "考点12-7：志愿服务组织培育（四阶段+三大机制）",
+    content: "<table><tr><th>阶段</th><th>主要特征</th><th>核心任务</th></tr>\n<tr><td><strong>萌芽期</strong></td><td>组织形态未定型、参与人员少、活动零散不定期</td><td>凝聚共识明确使命→确定服务领域→需求调研→评估资源能力→招募核心成员→制定初步章程</td></tr>\n<tr><td><strong>初创期</strong></td><td>规模小/资源有限/知名度不高，成员情绪高涨富有创业精神</td><td>完成注册登记取得合法身份→完善治理结构→建立规章制度→开展品牌服务→拓宽资源渠道→培养核心骨干</td></tr>\n<tr><td><strong>发展期</strong></td><td>快速扩张，人员增加项目增多，资金来源多元化</td><td>优化组织架构→完善管理体系→提升专业能力→拓展服务领域→加强品牌建设→建立战略伙伴关系</td></tr>\n<tr><td><strong>成熟期</strong></td><td>组织运作规范化/专业化，服务成效显著，社会影响力广</td><td>维持组织活力→深化服务内涵→建立人才梯队→总结推广经验→发挥行业引领作用</td></tr></table>\n<p style=\"margin-top:6px\"><strong>三大运作机制：</strong>①组织治理和决策机制 ②人力资源管理和团队建设（专职+兼职/顾问+志愿者+团队文化）③资金管理</p>"
+   },
+   {
+    type: "blue",
+    title: "考点12-8至12-10：联动理论基础/联动模式/挑战与展望",
+    content: "<p><strong>联动理论基础：</strong>资源依赖理论（相互依赖→资源交换共享）+协同优势理论（志愿者在社工督导下提供→既保证专业性又扩大覆盖面）</p>\n<p style=\"margin-top:6px\"><strong>四种联动模式：</strong></p>\n<table><tr><th>模式</th><th>特征</th><th>关系</th><th>举例</th></tr>\n<tr><td>协同模式</td><td>最紧密：全周期共同规划/实施/评估，风险共担成果共享</td><td>共创伙伴（平等共生）</td><td>共同策划项目/联合申请基金/共同署名</td></tr>\n<tr><td>合作模式</td><td>日常独立，基于特定项目资源整合，积木式分工协作</td><td>分工同盟（优势互补）</td><td>社工策划流程+志愿组织招募人手</td></tr>\n<tr><td>协调模式</td><td>高度独立，通过信息共享/资源对接/服务转介避免重叠</td><td>协调网络（独立互通）</td><td>互相转介但各自负责互不隶属</td></tr>\n<tr><td>委托-代理</td><td>一方委托另一方提供特定服务：指挥-执行或授权-担责</td><td>层级/职能分工</td><td>社工机构中标→外包送餐服务给志愿队</td></tr></table>\n<p style=\"margin-top:6px\"><strong>四大挑战：</strong>多头管理（多部门标准不一）→身份模糊（非正式组织无法律身份）→资源不均（城市集中/农村薄弱/碎片化）→边界不清（非专业与专业性角色冲突）</p>\n<p><strong>展望：</strong>建联席会议设枢纽组织→分层管理→提升能力</p>"
+   }
+  ]
+ },
+ {
+  id: 13,
+  title: "社会工作服务研究",
+  pages: 22,
+  cards: [
+   {
+    type: "orange",
+    title: "考点13-1至13-5：研究含义/目标/特点/逻辑/定量vs定性",
+    content: "<p><strong>研究含义：</strong>用科学方法（问卷/访问/统计等）了解服务对象的问题和需求，提供更有效的帮助。任务：①优化服务过程 ②发展专业知识</p>\n<p><strong>三大目标：</strong>疏解服务对象困境（解决紧急问题）→助力服务对象成长（提升能力）→促进公平正义（改变不公平社会环境）</p>\n<p><strong>五大特点：</strong>重点探究困难弱势群体及问题、采用整合审视研究视角、恪守社工伦理和社会研究伦理、旨在推进福利促进实务提升理论、体现研究者多元角色</p>\n<p style=\"margin-top:6px\"><strong>研究逻辑（假设演绎法）：</strong>先猜测→再验证→修正理论→循环往复</p>\n<p><strong>四对思维方式：</strong>分析与综合（拆解+拼装）、具体与抽象（个别现象→普遍规律）、历史与逻辑（时间顺序vs重要性排序）</p>\n<p style=\"margin-top:8px\"><strong>定量vs定性研究（五维度对比）：</strong></p>\n<table><tr><th>维度</th><th>定量研究</th><th>定性研究</th></tr>\n<tr><td>与理论关系</td><td>理论检验（先有假设用数据验证）</td><td>理论建构（研究发现新规律）</td></tr>\n<tr><td>研究者与对象关系</td><td>外人/旁观者，保持距离中立客观</td><td>自己人/参与者，深入互动共情反思</td></tr>\n<tr><td>研究策略</td><td>标准化结构化，中途不能改（火车走铁轨）</td><td>灵活性情境化，可随时调整（河流自然流淌）</td></tr>\n<tr><td>资料特性</td><td>量化数据，数字统计值可比较</td><td>描述性信息，文字叙述情境细节</td></tr>\n<tr><td>结果范围</td><td>普遍性代表性，能推广（卫星地图看全貌）</td><td>个别性特殊性，深入理解独特现象（显微镜看细节）</td></tr></table>\n<p style=\"margin-top:6px\">定量研究=标准化炸薯条（线性不可逆）；定性研究=大厨煲汤（螺旋循环）。两者相互依存相互补充，非对立关系</p>"
+   },
+   {
+    type: "blue",
+    title: "考点13-6：研究准备——操作化七大任务",
+    content: "<p><strong>研究问题三大来源：</strong>由下而上（居民需要）→由上而下（政策需要）→服务拓展（实践反思）</p>\n<p style=\"margin-top:6px\"><strong>定量研究操作化七大任务：</strong></p>\n<table><tr><th>任务</th><th>具体操作</th><th>举例</th></tr>\n<tr><td>①选取调查对象</td><td>决定问谁——普查还是抽样</td><td>全校3000人还是每班抽5人共300人</td></tr>\n<tr><td>②确定分析单位</td><td>最终统计的是个人/家庭还是社区数据</td><td>问户主（家庭为单位）还是每个成员（个人为单位）</td></tr>\n<tr><td>③细化研究内容</td><td>把大概念拆成小概念</td><td>\"需求\"→物质需求+精神需求</td></tr>\n<tr><td>④概念操作化</td><td>把小概念变成可问的问题</td><td>\"物质需求\"→\"您觉得当前收入能否满足基本生活？\"</td></tr>\n<tr><td>⑤假设操作化</td><td>把大假设拆成小假设</td><td>\"工作年限越长需求越强\"→\"工作年限越长物质需求越强\"+\"工作年限越长精神需求越强\"</td></tr>\n<tr><td>⑥设计研究方案</td><td>写完整计划书</td><td>研究什么/怎么研究/问卷设计/如何分析数据</td></tr>\n<tr><td>⑦其他准备</td><td>后勤保障</td><td>招募访谈员/培训/联系研究对象/准备交通费</td></tr></table>\n<p style=\"margin-top:6px\"><strong>定性研究准备（不同）：</strong>一般不需要假设，不预设答案而是通过访谈观察\"发现\"答案。确定研究类型（案例研究/民族志）→目的性抽样（不是随机抽，专门找特定人群）→确定访谈方式（无结构/半结构/结构化）</p>"
+   },
+   {
+    type: "green",
+    title: "考点13-6（续）：资料收集整理分析（定量线性vs定性螺旋）",
+    content: "<p><strong>定量研究（线性逻辑）：</strong>收集→整理→分析，步骤不可逆界限分明</p>\n<table><tr><th>阶段</th><th>核心任务</th></tr>\n<tr><td>资料收集（质量控制）</td><td>同步督导（即时审核+现场指导）+资料抽查（抽样复核+重访核实或剔除）</td></tr>\n<tr><td>资料整理（数据化）</td><td>编码数字化（男=1女=2）→数据录入→数据清洗（逻辑检查+幅度检查）</td></tr>\n<tr><td>资料分析（统计揭示）</td><td>单变量分析（集中趋势/离中趋势）→双变量分析（因果关系/相关关系/虚无关系）→多变量分析→推论总体</td></tr></table>\n<p style=\"margin-top:6px\"><strong>定性研究（螺旋逻辑）：</strong>收集⇌整理⇌分析三者融合循环往复。研究者本身是工具，通过互动和螺旋式推进挖掘深层意义</p>\n<p><strong>报告一般结构：</strong>标题→引论→研究问题和意义→文献回顾→研究方法→研究发现→讨论和建议→附录→参考文献</p>\n<p><strong>需求测评报告/项目方案报告/项目总结报告：</strong>结构相似。成果应用：发表或总结</p>"
+   },
+   {
+    type: "red",
+    title: "考点13-7：调查研究（问卷+观察+访问+焦点小组）",
+    content: "<p><strong>问卷结构：</strong>标题→封面信（研究者身份/目的/对象选择方法/保密原则/标明机构）→指导语→问题和答案（态度/行为/状态三类；开放式/封闭式）→编码→其他</p>\n<p><strong>问卷设计原则：</strong>可信度与效度、考虑研究目的、以回答者视角为主、保证操作可行性</p>\n<p><strong>问题和答案注意事项：</strong>互斥性（选项不重叠）、穷尽性（覆盖所有可能）、无双重含义、无倾向性；数量时间适当（20-30分钟）</p>\n<p style=\"margin-top:6px\"><strong>观察法三种分类：</strong>①按是否进入群体：参与观察（自己人内部感受）vs非参与观察（旁观者）②按控制程度：结构式（事先明确计划）vs非结构式（临时决定）③按接触程度：直接观察（实地了解）vs间接观察（借助摄像头/物质痕迹/行为标志）</p>\n<p style=\"margin-top:6px\"><strong>访问法类型：</strong>非正式会话式访问/引导式访问/标准化开放式访问</p>\n<p><strong>深度访问：</strong>反复面对面交往，由浅入深收集主观资料</p>\n<p><strong>焦点小组：</strong>集体访问约10人，\"不批评\"是重要原则。主持人发挥抛砖引玉/拨乱反正/穿针引线/激发参与等多元功能</p>"
+   },
+   {
+    type: "orange",
+    title: "考点13-8：实验研究 + 考点13-9：非接触性研究",
+    content: "<p><strong>实验研究三对要素：</strong>自变量与因变量、实验组与对照组、前测与后测</p>\n<p><strong>三种常用类型：</strong></p>\n<table><tr><th>类型</th><th>设计</th><th>特点</th></tr>\n<tr><td rowspan=\"3\">标准实验设计</td><td>前后测控制组设计</td><td>随机分配→前测→干预→后测，效果=实验组前后变化与控制组前后变化之差</td></tr>\n<tr><td>单后测控制组设计</td><td>仅后测，随机分配已消除最初差异</td></tr>\n<tr><td>所罗门四组设计</td><td>两个实验组+两个控制组，部分前后测</td></tr>\n<tr><td rowspan=\"3\">准实验设计</td><td>非对等控制组设计</td><td>无随机分配，找表面相似既存控制组</td></tr>\n<tr><td>简单时间序列设计</td><td>无控制组，多时点测量干预前后因变量</td></tr>\n<tr><td>多组时间序列分析</td><td>非对等控制组+时间序列结合</td></tr>\n<tr><td>实地实验</td><td>在真实生活中做实验</td><td>不在实验室，在真实场景</td></tr></table>\n<p style=\"margin-top:8px\"><strong>非接触性研究（三大方法）：</strong>①现存统计资料分析——对既有统计数据剖析 ②比较法——以现存非统计资料为研究对象，横向纵向结合、比较共同点和差异点 ③内容分析法——变量操作化/抽样/编码/资料分析。优点：无反应性避免干扰、节约资源时间、可研究无法接触对象</p>"
+   },
+   {
+    type: "blue",
+    title: "考点13-10至13-15：合众法/个案研究/需求评估/干预研究/行动研究/项目评估",
+    content: "<p><strong>合众法（三角验证法）四种类型：</strong>资料维度合众法（多源头不同时间地点人）→方法维度合众法（同法内多指标/异法间问卷+访谈）→研究者维度合众法（多专家）→理论维度合众法（多理论解释同一现象）</p>\n<p style=\"margin-top:6px\"><strong>个案研究：</strong>对单个对象某项特定行为/问题的整体深入研究。特点：凸显对象维度、技术资料多元、步骤不甚严格、资料详尽深入。拓展个案法四维度：从观察者拓展到参与者→拓展时空观察→从过程拓展到力量→拓展理论</p>\n<p style=\"margin-top:6px\"><strong>需求评估：</strong>服务开展前了解对象缺什么。\"看菜下碟\"——个案用观察/访谈/个案研究，社区用问卷调查</p>\n<p style=\"margin-top:6px\"><strong>干预研究六步骤：</strong>确定问题→提出假设→设计干预（方案+指南）→实施干预+收集数据→评估效果→总结推广成熟方案。关注效度（有效性/安全性/可行性）。\"实验室研发\"——人为控制变量测试新方法</p>\n<p style=\"margin-top:6px\"><strong>行动研究：</strong>相关人员共同参与研究和行动，在行动中研究并解决问题。\"边炒边尝\"——螺旋循环：分析问题→拟订方案→开展行动→评估回馈。三种模式：合作模式（专家+社工平等合伙）、支持模式（社工主导专家辅助）、独立模式（社工自己干）。特点：实务导向/场域合一/民主参与/批判与建构</p>\n<p style=\"margin-top:6px\"><strong>项目评估三大类型：</strong>过程评估（做得怎么样？关注执行活动/服务次数/对象感受）→结果评估（改变了什么？关注前后变化）→影响评价（社会效益如何？关注知名度/美誉度/政策推动）</p>"
+   }
+  ]
+ }
+];
+
+
+// 章节练习题（基于教材中的模拟练习）
+const CHAPTER_QUIZZES = {
+ "1": [
+  {
+   q: "社会工作服务的一个重要目标是激发服务对象的潜能。下列服务中，最能体现\"激发人的潜能\"目标的是（ ）",
+   opts: [
+    "为失业人员提供就业岗位的信息，协助寻找工作",
+    "协助独居老人申请社区送餐服务，解决生活难题",
+    "鼓励受家暴的妇女学习自我保护知识，增强应对能力",
+    "为突然陷入困境的家庭申请临时救助，缓解经济压力"
+   ],
+   ans: 2,
+   exp: "激发人的潜能是指挖掘服务对象自身能力，增强其面对困难的信心和勇气。\"鼓励\"和\"学习\"体现了能力建设，是从\"输血\"到\"造血\"的转变。其他选项主要是解决具体困难或提供物质帮助，属于缓解困难、解救危难。"
+  },
+  {
+   q: "社会工作者在服务过程中不仅要提供直接帮助，还要鼓励服务对象自强自立。这体现了社工的（ ）角色",
+   opts: [
+    "服务提供者",
+    "支持者",
+    "倡导者",
+    "资源链接者"
+   ],
+   ans: 1,
+   exp: "支持者的核心是\"助人自助\"——鼓励和陪伴服务对象，相信其有能力解决自己的问题。服务提供者侧重直接给予帮助，倡导者侧重争取权益，资源链接者侧重链接外部资源。"
+  },
+  {
+   q: "关于社会工作服务功能的说法，正确的是（ ）",
+   opts: [
+    "社工服务的唯一功能是解决社会问题",
+    "恢复弱化的功能意味着帮助服务对象恢复正常生活能力",
+    "促进人与社会环境的相互适应仅指改变环境",
+    "社工服务只需关注服务对象个体即可"
+   ],
+   ans: 1,
+   exp: "恢复弱化的功能是社会工作的重要功能之一，指帮助因各种原因导致生活功能受损的服务对象恢复正常的适应能力和生活状态。A错误，社工功能有多项；C错误，包含改变个人和改善环境两方面；D错误，需同时关注个人和社会环境。"
+  },
+  {
+   q: "社会工作者为社区居民开展亲子沟通小组，属于社会工作服务领域中的（ ）",
+   opts: [
+    "老年社会工作",
+    "妇女社会工作",
+    "儿童社会工作",
+    "社区社会工作"
+   ],
+   ans: 3,
+   exp: "社区社会工作以社区为服务对象，解决社区居民的公共问题和需求。在社区内为居民开展亲子沟通小组，面向的是社区内的家庭，属于社区社会工作范畴。儿童社会工作直接以儿童为对象，这里强调的是社区层面的家庭服务。"
+  },
+  {
+   q: "社会工作服务目标中，属于社会层面目标的是（ ）",
+   opts: [
+    "缓解生活困难",
+    "激发人的潜能",
+    "促进社会公正",
+    "解救生命危难"
+   ],
+   ans: 2,
+   exp: "社会层面目标包括：解决社会问题、促进社会公正、助力社会治理、促进社会建设。其他三个选项均属于服务对象层面的目标。"
+  }
+ ],
+ "2": [
+  {
+   q: "我国社会工作服务发展必须坚持的根本原则是（ ）",
+   opts: [
+    "市场化运作",
+    "党的全面领导",
+    "专业化发展",
+    "国际化视野"
+   ],
+   ans: 1,
+   exp: "坚持中国共产党的全面领导是我国社会工作服务发展的根本原则和最大特色。这是由中国国情和社会主义制度决定的，也是社会工作服务健康发展的根本保证。"
+  },
+  {
+   q: "关于社会工作服务项目设计要求，正确的是（ ）",
+   opts: [
+    "完全按照国际标准设计",
+    "体现党和国家的政策方针",
+    "以个人利益最大化为目标",
+    "只需考虑专业需求"
+   ],
+   ans: 1,
+   exp: "社工服务项目设计要体现党和国家的政策方针，将国家政策转化为具体的专业服务。A完全按国际标准脱离国情；C以个人利益最大化为目标不符合社工利他主义；D还需考虑政策导向、社会需求等。"
+  },
+  {
+   q: "社会工作服务实施过程中，需要密切联系群众，发挥社工的（ ）作用",
+   opts: [
+    "管理者",
+    "命令者",
+    "桥梁",
+    "裁判者"
+   ],
+   ans: 2,
+   exp: "社工是党和政府联系群众的\"桥梁\"——把党的关怀和惠民政策传递给群众，把群众的呼声和需求反映给党和政府。社工不是管理者、命令者或裁判者，而是沟通者和服务者。"
+  },
+  {
+   q: "社工帮助居民申请了政府助学金，居民说\"党的政策好，社工帮了大忙\"。这体现了社会工作服务效果有助于（ ）",
+   opts: [
+    "提高工资水平",
+    "提高群众对党和国家的政治认同",
+    "增加社工收入",
+    "完善法律制度"
+   ],
+   ans: 1,
+   exp: "服务效果要有助于提高群众的政治认同——群众通过社工的优质服务感受到党和政府的关怀，增强对党和国家的认同感和信任感，这是政治认同的具体体现。"
+  },
+  {
+   q: "社会工作服务发展的四个基本原则不包括（ ）",
+   opts: [
+    "坚持中国共产党的全面领导",
+    "坚持以人民为中心",
+    "坚持依法开展",
+    "坚持以市场为导向"
+   ],
+   ans: 3,
+   exp: "四个基本原则是：①坚持中国共产党的全面领导 ②坚持以人民为中心 ③坚持依法开展社会工作服务 ④坚持专业发展与本土化相结合。\"以市场为导向\"不属于这四个原则。"
+  }
+ ],
+ "3": [
+  {
+   q: "2023年，组建中央社会工作部是党的（ ）做出的决定",
+   opts: [
+    "二十届一中全会",
+    "二十届二中全会",
+    "二十届三中全会",
+    "党的二十大"
+   ],
+   ans: 1,
+   exp: "2023年，党的二十届二中全会通过了《党和国家机构改革方案》，决定组建中央社会工作部，作为党中央职能部门。这是社会工作发展的重要里程碑。"
+  },
+  {
+   q: "中国式现代化的五个特征不包括（ ）",
+   opts: [
+    "人口规模巨大的现代化",
+    "全体人民同步富裕的现代化",
+    "物质文明和精神文明相协调的现代化",
+    "人与自然和谐共生的现代化"
+   ],
+   ans: 1,
+   exp: "中国式现代化的五个特征：人口规模巨大、全体人民共同富裕（注意不是\"同步富裕\"）、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路。共同富裕≠同步富裕。"
+  },
+  {
+   q: "\"两个结合\"是指马克思主义基本原理同中国具体实际相结合、同（ ）相结合",
+   opts: [
+    "西方文化",
+    "中华优秀传统文化",
+    "现代科技",
+    "市场经济"
+   ],
+   ans: 1,
+   exp: "\"两个结合\"是习近平新时代中国特色社会主义思想的重大理论创新：①马克思主义基本原理同中国具体实际相结合 ②马克思主义基本原理同中华优秀传统文化相结合。第二个结合为社工本土化提供理论依据。"
+  },
+  {
+   q: "习近平强调，基层治理是国家治理的（ ）",
+   opts: [
+    "补充",
+    "参考",
+    "基石",
+    "附属"
+   ],
+   ans: 2,
+   exp: "习近平总书记指出\"基层治理是国家治理的基石\"，基础不牢，地动山摇。这体现了基层治理在国家治理体系中的基础性地位。社工服务主要在基层，因此是基层治理的重要力量。"
+  },
+  {
+   q: "关于社会工作与政治理论的关系，正确的理解是（ ）",
+   opts: [
+    "社工服务不需要关注政治理论",
+    "政治理论是社工服务的方向指引",
+    "政治理论与社工服务完全无关",
+    "社工只需关注专业方法"
+   ],
+   ans: 1,
+   exp: "政治理论为社工服务提供方向指引，社工服务是政治理论的实践载体。两者是有机融合的关系，而非\"两张皮\"。社工不仅需要专业素养，还需要政治素养和政治敏感度。"
+  }
+ ],
+ "4": [
+  {
+   q: "\"助人自助\"体现了中华传统文化中的（ ）思想",
+   opts: [
+    "和",
+    "仁",
+    "义",
+    "礼"
+   ],
+   ans: 1,
+   exp: "\"仁\"的核心是爱人、设身处地、将心比心。\"助人自助\"不是居高临下的施舍，而是基于共情的支持——我相信你有能力，我帮你站起来，体现了\"仁\"的思想精髓。"
+  },
+  {
+   q: "社会工作价值观的核心不包括（ ）",
+   opts: [
+    "尊重个人",
+    "服务对象自决",
+    "追求利润最大化",
+    "保密原则"
+   ],
+   ans: 2,
+   exp: "社工是非营利性专业服务，核心价值观包括尊重个人、服务对象自决、保密原则、社会正义等。\"追求利润最大化\"是商业逻辑，与社工的利他主义根本矛盾。"
+  },
+  {
+   q: "在伦理决策原则顺序中，排在第一位的是（ ）",
+   opts: [
+    "自由自主",
+    "保护生命",
+    "差别平等",
+    "隐私保密"
+   ],
+   ans: 1,
+   exp: "伦理决策原则顺序（由高到低）：①保护生命（最高）②差别平等 ③自由自主 ④最小伤害 ⑤生活质量 ⑥隐私保密 ⑦真诚。保护生命是绝对优先原则。"
+  },
+  {
+   q: "\"待人和蔼、处事平和\"，在矛盾调解中寻求双方都能接受的平衡点，体现了（ ）",
+   opts: [
+    "仁的思想",
+    "义的思想",
+    "和的思想",
+    "智的思想"
+   ],
+   ans: 2,
+   exp: "\"和\"的核心内涵是待人和蔼、处事平和、\"和为贵\"。在矛盾调解中不激化冲突、寻求双方都能接受的平衡点，正是\"和\"的思想在社工实践中的体现。"
+  },
+  {
+   q: "社会工作者在未经服务对象同意的情况下，不应向第三方透露信息，这体现了（ ）实践原则",
+   opts: [
+    "接纳",
+    "个别化",
+    "保密",
+    "不批判"
+   ],
+   ans: 2,
+   exp: "保密原则要求社工未经服务对象同意不得向第三方透露服务对象的信息（法定例外情况除外，如涉及生命危险、法律要求等）。这是社工专业关系的基础。"
+  }
+ ],
+ "5": [
+  {
+   q: "马斯洛需要层次理论中，最高层次的需要是（ ）",
+   opts: [
+    "安全需要",
+    "尊重需要",
+    "归属与爱",
+    "自我实现需要"
+   ],
+   ans: 3,
+   exp: "马斯洛需要层次由低到高为：生理→安全→归属与爱→尊重→自我实现。自我实现需要是最高层次，指实现个人理想和抱负，发挥最大潜能。"
+  },
+  {
+   q: "判断行为是否为偏差行为的依据不包括（ ）",
+   opts: [
+    "统计学标准",
+    "社会规范与价值标准",
+    "行为的适应性标准",
+    "经济收入标准"
+   ],
+   ans: 3,
+   exp: "判断偏差行为的四个标准：①统计学标准（偏离常模）②社会规范与价值标准（违反社会规范）③行为适应性标准（影响社会功能）④个人主观体验（个体主观感到痛苦）。经济收入不是判断标准。"
+  },
+  {
+   q: "同辈群体的特点不包括（ ）",
+   opts: [
+    "平等性",
+    "认同性",
+    "强制性",
+    "开放性"
+   ],
+   ans: 2,
+   exp: "同辈群体的四个特点：平等性（地位平等）、认同性（心理归属）、独特性（有自己的亚文化）、开放性（成员可自由进出）。同辈群体是自愿选择的，不具有强制性。"
+  },
+  {
+   q: "老年阶段面临的主要问题中，埃里克森认为是（ ）",
+   opts: [
+    "亲密vs孤独",
+    "自我整合vs绝望",
+    "自我认同vs角色混乱",
+    "生育vs停滞"
+   ],
+   ans: 1,
+   exp: "埃里克森八阶段理论中，老年期（60+岁）的核心冲突是\"自我整合vs绝望\"。老年人需要回顾一生，实现自我整合；若觉得人生充满遗憾和失败，则产生绝望感。"
+  },
+  {
+   q: "关于阿尔德弗尔ERG理论，正确的是（ ）",
+   opts: [
+    "需要按严格层次递进",
+    "各层次需要可同时存在",
+    "只有五层需要",
+    "成长需要是最低层次"
+   ],
+   ans: 1,
+   exp: "ERG理论不强调严格的层次递进，认为多种需要可以同时存在，且有\"受挫-回归\"机制——高层次需要受挫后会回归加强对低层次需要的追求。ERG只有三层：生存、关系、成长。"
+  }
+ ],
+ "6": [
+  {
+   q: "与传统社会管理相比，协同治理的特点不包括（ ）",
+   opts: [
+    "多元主体共同参与",
+    "平等协商达成共识",
+    "政府单一主导",
+    "协商、合作、共治"
+   ],
+   ans: 2,
+   exp: "协同治理的核心是多元主体共同参与、平等协商。政府单一主导是传统社会管理的特征，而非协同治理的特征。协同治理下政府是\"伙伴\"之一，而非唯一主导者。"
+  },
+  {
+   q: "生态系统理论的核心概念是（ ）",
+   opts: [
+    "刺激-反应",
+    "人在情境中（PIE）",
+    "潜意识",
+    "行为强化"
+   ],
+   ans: 1,
+   exp: "生态系统理论的核心概念是\"人在情境中\"（Person in Environment, PIE），强调个体与环境的交互适应和相互影响。其他选项分别属于行为主义、精神分析和行为主义理论。"
+  },
+  {
+   q: "增能理论认为，权能（ ）",
+   opts: [
+    "是稀缺资源",
+    "经互动可被不断发掘",
+    "只能由专家给予",
+    "固定不变"
+   ],
+   ans: 1,
+   exp: "增能理论认为权能不是稀缺资源或固定不变的，而是经过人们的有效互动可以被不断发掘和激发出来的。社工不是\"赋予\"权能，而是\"协助发掘\"权能。"
+  },
+  {
+   q: "优势视角理论的核心特点是（ ）",
+   opts: [
+    "聚焦问题和缺陷",
+    "关注服务对象的优势和资源",
+    "强调外部干预",
+    "忽视个人能力"
+   ],
+   ans: 1,
+   exp: "优势视角的核心就是不聚焦\"问题\"和\"缺陷\"，而是发现和激发服务对象的优势、资源和抗逆力。相信每个人都有学习、成长和改变的能力。"
+  },
+  {
+   q: "苏格拉底式提问属于哪种理论的技术？",
+   opts: [
+    "精神分析理论",
+    "认知行为理论",
+    "人本主义理论",
+    "系统理论"
+   ],
+   ans: 1,
+   exp: "苏格拉底式提问是认知行为治疗模式的核心技术，通过对话式提问调动服务对象的好奇心和探索能力，揭示无效的思维方式和行为方式，让服务对象自己\"顿悟\"而非被强加观点。"
+  }
+ ],
+ "7": [
+  {
+   q: "心理社会治疗模式的核心概念是（ ）",
+   opts: [
+    "条件反射",
+    "人在情境中（PIE）",
+    "潜意识",
+    "非理性信念"
+   ],
+   ans: 1,
+   exp: "心理社会治疗模式的核心是\"人在情境中\"（PIE），认为个人的成长受生理、心理和社会三方面因素相互作用。该模式注重从\"人在情境中\"的视角理解和介入问题。"
+  },
+  {
+   q: "理性情绪治疗模式（ABC理论）中，B代表（ ）",
+   opts: [
+    "诱发事件",
+    "信念/认知",
+    "情绪后果",
+    "行为"
+   ],
+   ans: 1,
+   exp: "ABC理论中：A（Activating event）=诱发事件，B（Belief）=信念/认知，C（Consequence）=情绪和行为后果。核心观点：不是A导致C，而是B（信念/认知）导致C。非理性信念是问题的根源。"
+  },
+  {
+   q: "个案工作中，\"支持者\"角色的核心是（ ）",
+   opts: [
+    "直接解决问题",
+    "赋能与陪伴",
+    "资源链接",
+    "政策倡导"
+   ],
+   ans: 1,
+   exp: "支持者的核心是\"赋能与陪伴\"——助人自助，鼓励服务对象自强自立，相信其有能力解决自己的问题，而非直接替服务对象解决问题。"
+  },
+  {
+   q: "个案工作过程中，首次面谈和初步评估属于（ ）阶段",
+   opts: [
+    "预估",
+    "计划",
+    "接案",
+    "介入"
+   ],
+   ans: 2,
+   exp: "个案工作六阶段：接案→预估→计划→介入→评估→结案。首次面谈、初步评估、决定是否接案属于接案阶段。预估是在接案后进行的深入评估。"
+  },
+  {
+   q: "社会工作者说\"可能喝酒让您感觉暂时放松了，但这并不能真正解决您的问题\"，运用的技巧是（ ）",
+   opts: [
+    "同理",
+    "忠告",
+    "澄清",
+    "对质"
+   ],
+   ans: 1,
+   exp: "忠告是社工向服务对象指出某些行为的危害性或必须采取的行为。这里社工直接指出喝酒\"不能真正解决问题\"\"会伤害健康\"，是对行为后果的告知和建议，属于影响性技巧中的忠告。"
+  }
+ ],
+ "8": [
+  {
+   q: "为失能老人的照顾者开设情绪支持分享小组，属于（ ）",
+   opts: [
+    "教育小组",
+    "成长小组",
+    "支持小组",
+    "治疗小组"
+   ],
+   ans: 2,
+   exp: "支持小组一般由具有共同性问题或经历的人组成，通过组员彼此之间提供信息、建议、鼓励和情感支持，达到建立互助支持网络的效果。失能老人照顾者因共同困境聚在一起分享情绪体验，属于支持小组。"
+  },
+  {
+   q: "小组工作开始阶段，组员最典型的特征是（ ）",
+   opts: [
+    "深度信任",
+    "表达对小组的期望",
+    "出现冲突",
+    "凝聚力增强"
+   ],
+   ans: 1,
+   exp: "开始阶段组员的特征：矛盾心理（既期待又担心）、小心谨慎与相互试探、沉默而被动、对社工的依赖。他们会对小组表达期望和需求。深度信任和凝聚力增强是成熟阶段，冲突是转折阶段。"
+  },
+  {
+   q: "社会工作者引导组员积极表达想法:\"希望能学到沟通技巧\"，此时小组处于（ ）",
+   opts: [
+    "开始阶段",
+    "转折阶段",
+    "成熟阶段",
+    "结束阶段"
+   ],
+   ans: 0,
+   exp: "组员表达\"希望学到......\"的期望和需求，表明组员刚加入小组，彼此还不熟悉，正在表达对小组的期待。这是开始阶段的典型特征。"
+  },
+  {
+   q: "促进组员相互回馈的技巧属于（ ）",
+   opts: [
+    "支持性技巧",
+    "沟通互动技巧",
+    "小组整体介入技巧",
+    "引领性技巧"
+   ],
+   ans: 1,
+   exp: "沟通互动技巧包括：提醒组员相互倾听、鼓励组员相互表达、帮助组员相互理解、促进组员相互回馈、示范引导。促进组员相互回馈是典型的沟通互动技巧。"
+  },
+  {
+   q: "在小组凝聚力和吸引力增强，组员对离开小组有顾虑时，社工做法正确的是（ ）",
+   opts: [
+    "直接结束小组",
+    "引导分享感受并澄清这是正常体验",
+    "忽略组员情绪",
+    "强制组员继续参加"
+   ],
+   ans: 1,
+   exp: "在成熟阶段向结束阶段过渡时，组员可能对离开小组产生顾虑和依赖。社工应引导组员分享这些感受，澄清离别是正常体验，这是\"改变小组对组员的吸引力\"这一整体介入技巧的体现。"
+  }
+ ],
+ "9": [
+  {
+   q: "关于社会策划模式的特点，正确的是（ ）",
+   opts: [
+    "强调激进方式解决社会问题",
+    "能充分培养居民社会意识和责任",
+    "自上而下地规划和推动",
+    "主要运用参与观察法确定社区需要"
+   ],
+   ans: 2,
+   exp: "社会策划模式强调专家角色，由专家运用专业知识自上而下地规划和推动解决问题。其缺点是居民参与率低，不易培养居民社会意识和责任。A是社区行动模式，B和D是地区发展模式特点。"
+  },
+  {
+   q: "最能体现社区工作过程目标的是（ ）",
+   opts: [
+    "为困难家庭发放生活物资",
+    "组织居民商讨社区环境改造议题",
+    "翻新改造老旧设施",
+    "邀请规划师设计改造方案"
+   ],
+   ans: 1,
+   exp: "过程目标关注培养居民能力、增强社区意识。组织居民商讨社区环境改造议题，能够培养居民的参与意识、协商能力和自主解决问题的能力，是典型的过程目标。AC是任务目标，D是外部专家主导。"
+  },
+  {
+   q: "地区发展模式中，社会工作者的核心角色不包括（ ）",
+   opts: [
+    "使能者",
+    "教育者",
+    "中介者",
+    "决策者"
+   ],
+   ans: 3,
+   exp: "地区发展模式中社工角色：使能者（激发居民能力）、教育者（传授知识技能）、中介者（协调各方资源）。决策者不是社工的角色——地区发展模式强调居民自主决策。"
+  },
+  {
+   q: "社区照顾模式强调（ ）",
+   opts: [
+    "将需要照顾的人送往机构",
+    "在社区内为有需要的人提供照顾",
+    "完全依赖政府提供服务",
+    "忽视非正式支持网络"
+   ],
+   ans: 1,
+   exp: "社区照顾模式的核心是\"在社区中照顾，而非在机构中隔离\"（去机构化），整合正式照顾（政府、专业机构）和非正式照顾（家庭、邻里、志愿者）资源，让有需要的人在熟悉的社区环境中获得支持。"
+  },
+  {
+   q: "社区工作的特点是（ ）",
+   opts: [
+    "仅从微观层面介入问题",
+    "采取结构取向视角分析社会环境对个人影响",
+    "强调个人责任忽略社会环境",
+    "只关注问题表面症状"
+   ],
+   ans: 1,
+   exp: "社区工作的重要特点是分析问题的视角更具结构取向——问题的产生并非完全源于个人，而是与社区环境、社会制度及整个社会密切相关。如养老难不是因为老人没存钱，而是社会养老体系不完善。"
+  }
+ ],
+ "10": [
+  {
+   q: "零基预算法的特点是（ ）",
+   opts: [
+    "以去年的预算为基准",
+    "以没有钱为出发点，根据实际需要编制",
+    "按项目方案分别编制",
+    "参照同行业平均水平"
+   ],
+   ans: 1,
+   exp: "零基预算法：每年开始制定下一年度预算时，以\"没有钱\"为出发点，根据机构在来年的实际需要而作出预算，不依赖上一年度数据。A是单项预算法，C是方案预算法。"
+  },
+  {
+   q: "下列领导方式中，最符合民主型的是（ ）",
+   opts: [
+    "较少主动监督任务执行",
+    "采取双向沟通，员工可参与项目方案决策",
+    "强调工作纪律和命令",
+    "完全放手不管"
+   ],
+   ans: 1,
+   exp: "民主型领导方式：平等交流、双向沟通，鼓励员工参与决策过程。A是放任型，C是专制型，D也是放任型的极端表现。社工机构大多采用民主型领导风格。"
+  },
+  {
+   q: "志愿者管理中，建立评估指标和定期评估总结属于（ ）职能",
+   opts: [
+    "规划",
+    "组织",
+    "领导",
+    "控制"
+   ],
+   ans: 3,
+   exp: "志愿者管理四大职能：规划（确定需求、岗位设计）、组织（招募、遴选、培训）、领导（激励、沟通、协调）、控制（建立评估指标、定期评估总结）。建立指标和评估属于控制职能。"
+  },
+  {
+   q: "社会服务机构的\"运作性计划\"是指（ ）",
+   opts: [
+    "3-5年战略",
+    "机构使命",
+    "年度具体目标和行动方案",
+    "志愿者手册"
+   ],
+   ans: 2,
+   exp: "三层规划：①使命宣言（长期、无具体期限）②策略性计划（中期3-5年）③运作性计划（短期通常1年，由中层和基层管理者拟定，是年度具体可测量的行动计划）。"
+  },
+  {
+   q: "通过私人恳请的方式筹集项目经费，属于（ ）筹资方式",
+   opts: [
+    "政府购买",
+    "基金会资助",
+    "社会捐赠",
+    "服务收费"
+   ],
+   ans: 2,
+   exp: "私人恳请是机构领导者、员工或志愿者与潜在捐款人面对面会谈，表达需求、寻求帮助、请求捐款，是注重人际关系的筹资方式，属于社会捐赠范畴。"
+  }
+ ],
+ "11": [
+  {
+   q: "督导者帮助被督导者缓解职业倦怠，属于督导的（ ）功能",
+   opts: [
+    "行政功能",
+    "教育功能",
+    "支持功能",
+    "管理功能"
+   ],
+   ans: 2,
+   exp: "三大督导功能：行政功能（关注组织管理）、教育功能（关注专业知识和技能提升）、支持功能（关注情感和心理支持）。缓解职业倦怠是提供心理和情感支持，属于支持功能。"
+  },
+  {
+   q: "关于同辈督导团体组成技巧，正确的是（ ）",
+   opts: [
+    "成员需签订契约并明确周期和分工",
+    "每次会议必须外聘资深督导",
+    "参与人数可多可少",
+    "督导者评价时不需要考虑督导对象感受"
+   ],
+   ans: 0,
+   exp: "同辈督导团体组成技巧：成员签订明确契约（说明会议周期、地点、持续时间、程序等），明确角色分工，确保坚持参加。团体一般不超过7人；不需要外聘督导；评价需考虑对方感受。"
+  },
+  {
+   q: "\"相互契合\"技巧的核心是（ ）",
+   opts: [
+    "督导者与督导对象寻找要解决的问题",
+    "持续澄清双方期待和要求",
+    "持续对话探索彼此的定位",
+    "寻找共同感受建立信任"
+   ],
+   ans: 2,
+   exp: "\"相互契合\"是督导过程中的重要技巧，其焦点是督导者与督导对象之间持续对话，探索彼此的定位、角色期望和需求，使双方在工作目标和方法上保持一致。"
+  },
+  {
+   q: "团体督导中，在每个议题讨论后进行\"段落总结\"并形成结论，属于（ ）",
+   opts: [
+    "开展话题技巧",
+    "主持技巧",
+    "相互契合技巧",
+    "评估技巧"
+   ],
+   ans: 1,
+   exp: "团体督导主持技巧要求督导者在讨论每个段落时作\"段落总结\"形成结论，并在督导结束时归纳形成清晰具体的结论，以便被督导者领悟并应用于实践。"
+  },
+  {
+   q: "下列属于督导\"教育功能\"的是（ ）",
+   opts: [
+    "确保机构规章执行",
+    "协助新社工了解老年人行为特征",
+    "缓解职业倦怠",
+    "薪酬管理"
+   ],
+   ans: 1,
+   exp: "教育功能关注督导对象的知识和技能提升。协助了解服务对象（老年人）的行为特征属于传授专业知识，是教育性督导。A属行政功能，C属支持功能，D属行政功能。"
+  }
+ ],
+ "12": [
+  {
+   q: "志愿服务的三大特征不包括（ ）",
+   opts: [
+    "自愿性",
+    "有偿性",
+    "无偿性",
+    "公益性"
+   ],
+   ans: 1,
+   exp: "根据《志愿服务条例》，志愿服务三大特征为：自愿性、无偿性、公益性。志愿服务不等于有酬劳动——虽可能有合理的交通、餐饮补贴，但本质是无偿的。"
+  },
+  {
+   q: "志愿者管理中，招募、遴选和培训属于（ ）职能",
+   opts: [
+    "规划",
+    "组织",
+    "领导",
+    "控制"
+   ],
+   ans: 1,
+   exp: "志愿者管理四职能：规划（确定需求、岗位设计）、组织（招募、遴选、培训）、领导（激励、沟通、协调）、控制（评估监督）。招募遴选培训属于组织职能。"
+  },
+  {
+   q: "志愿者的权利包括（ ）",
+   opts: [
+    "随意缺勤",
+    "获得培训和指导的权利",
+    "代替社工做专业决策",
+    "获取高额报酬"
+   ],
+   ans: 1,
+   exp: "志愿者有获得培训和指导的权利，这是保障志愿服务质量和志愿者成长的重要权利。志愿者需遵守承诺不能随意缺勤；志愿者不能代替社工做专业决策；志愿服务是无偿的。"
+  },
+  {
+   q: "属于志愿者激励方式的是（ ）",
+   opts: [
+    "惩罚",
+    "积分兑换和星级评定",
+    "降级",
+    "开除"
+   ],
+   ans: 1,
+   exp: "志愿者激励应以精神激励为主，如积分兑换、星级评定、表彰等。惩罚、降级、开除属于负向管理手段，不利于激发志愿者的积极性和归属感。"
+  },
+  {
+   q: "关于志愿者和服务对象的关系，正确的是（ ）",
+   opts: [
+    "志愿者可以泄露服务对象隐私",
+    "志愿者应尊重服务对象",
+    "志愿者无需遵守保密义务",
+    "志愿者可以代替社工进行专业评估"
+   ],
+   ans: 1,
+   exp: "志愿者在服务中也应当尊重服务对象、遵守保密义务，不能泄露服务对象隐私。志愿者不应代替社工进行专业评估和决策，这是社工的核心专业职能。"
+  }
+ ],
+ "13": [
+  {
+   q: "最适合采取定性研究的是（ ）",
+   opts: [
+    "考察中小学生心理健康状况及影响因素",
+    "测试量表信效度",
+    "梳理某机构个案服务流程及优缺点",
+    "检验优势视角理论对减少儿童问题行为的适用性"
+   ],
+   ans: 2,
+   exp: "定性研究适合深入理解现象的过程、意义和背景。梳理个案服务流程及优缺点需要深入了解具体操作过程和细节，适合定性研究。ABD均涉及变量测量和假设检验，更适合定量研究。"
+  },
+  {
+   q: "社会工作研究方法论中，批判主义方法论的观点正确的是（ ）",
+   opts: [
+    "解释无需通过实践验证",
+    "研究目的是发现客观规律",
+    "对人的能动性采取有限自主性的立场",
+    "价值上应采取中立立场"
+   ],
+   ans: 2,
+   exp: "批判主义认为客观现实不可分离于人的意识和行动，对人的能动性采取有限自主性的立场。A错误，解释需实践验证；B是实证主义观点；D是实证主义观点。"
+  },
+  {
+   q: "行动研究的特点不包括（ ）",
+   opts: [
+    "研究者即实践者",
+    "边实践边研究",
+    "追求客观中立",
+    "参与和改变"
+   ],
+   ans: 2,
+   exp: "行动研究的特点：研究者即实践者（场域合一）、边实践边研究、民主参与、批判与建构。行动研究不追求传统意义上的\"客观中立\"，而是强调参与和改变。"
+  },
+  {
+   q: "双变量间因果关系，最可能\"前者为因，后者为果\"的是（ ）",
+   opts: [
+    "父亲生育意愿与女儿生育意愿",
+    "家庭社会经济地位与子女教育成就",
+    "参与救灾人数与灾后重建效果",
+    "社区流动人口比例与社区公共服务可及性"
+   ],
+   ans: 1,
+   exp: "家庭社会经济地位（因）先于子女教育阶段，且理论上更高经济地位可提供更好教育资源，时间顺序和逻辑上都支持因果关系。A可能存在反向因果或其他因素影响。"
+  },
+  {
+   q: "研究报告结构中不包含（ ）",
+   opts: [
+    "研究问题",
+    "文献回顾",
+    "任务来源",
+    "研究方法"
+   ],
+   ans: 2,
+   exp: "研究报告一般结构为：标题→引论→研究问题和研究意义→文献回顾→研究方法→研究发现→讨论和建议→附录→参考文献。\"任务来源\"不是研究报告的标准组成部分。"
+  }
+ ]
+};
+
+
+// 2025真题数据（从PDF完整提取 - 60单选 + 20多选）
+const EXAM_SINGLE = [
+{q:'某社会工作服务机构参与当地乡村振兴工作。社会工作者定期邀请村民介绍本地特色民俗文化，为村民开设亲子沟通小组，组织村民参与村容村貌整治。上述服务属于（ ）',opts:['老年社会工作服务','妇女社会工作服务','社会救助社会工作服务','社区社会工作服务'],ans:'D',exp:'社区社会工作以社区为对象，解决与社区居民基本生活相关的公共问题、促进社区和谐发展。社工通过组织村民参与文化介绍、亲子活动及村容整治，旨在促进整个社区的发展和居民互动。'},
+{q:'社会工作服务的一个重要目标是激发服务对象的潜能。下列服务中，最能体现"激发潜能"目标的是（ ）',opts:['为失业人员提供就业岗位信息','协助独居老人申请社区送餐服务','鼓励受家暴妇女学习自我保护知识，增强应对能力','为突然陷入困境的家庭申请临时救助'],ans:'C',exp:'激发潜能：充分挖掘个人潜能、增进个人幸福。鼓励受家暴妇女学习自我保护知识，不仅解决安全问题，更增强处理危机情况的信心和技能，促进长期个人成长。'},
+{q:'下列服务中能体现社会工作服务"促进人与社会环境的相互适应"功能的是（ ）',opts:['为困境儿童募集课外读物和体育用品','向社区居民宣传关爱困境儿童理念','开展心理辅导活动改善困境儿童自卑心态','提供安全教育活动增强困境儿童风险意识'],ans:'D',exp:'"促进人与社会环境的相互适应"既改变个人也改善环境。提供安全教育活动增强风险意识，不仅提高儿童安全意识，更促进他们与社会环境的互动适应。'},
+{q:'社会工作者小袁为高校困难学生开展服务。下列做法中最能体现支持者角色的是（ ）',opts:['协助困难学生规划职业生涯发展','梳理学校可提供勤工助学岗位','为有焦虑的困难学生提供心理辅导','为高校完善困难学生帮扶体系提供建议'],ans:'C',exp:'支持者核心是"赋能"与"陪伴"，直接提供情感支持和心理疏导，帮助服务对象缓解焦虑，最能体现支持者核心职能。'},
+{q:'服务对象小伟求职屡屡碰壁。下列做法中最能体现"促进和使能"能力的是（ ）',opts:['走访驻社区单位了解用工招聘计划','安慰小伟不要因一时挫折失去信心','帮助小伟回顾求职经历，鼓励尝试契合自身优势的工作','联系小伟家人给予经济和情感支持'],ans:'C',exp:'促进和使能：协助服务对象改善生活处境。帮助小伟回顾经历并鼓励利用优势寻找适合工作，提升自我认知和实际能力。'},
+{q:'社会工作者小徐在临终关怀病房举办"咏梅"书画展，通过艺术疗法让患者重新理解生命意义。这最能体现（ ）',opts:['服务大众','强调服务对象个人的尊严和价值','践行社会公正','注重能力培养和再学习'],ans:'B',exp:'通过"咏梅"书画展帮助患者重新审视生命，本质是通过肯定内在价值、激发自我认同来维护尊严，体现对服务对象个人尊严和价值的强调。'},
+{q:'初中生小华性格暴躁，父亲要求严格常责骂，母亲当面反驳丈夫并对小华安抚，小华无视父亲教育，与父亲吵架。上述家庭结构属于（ ）',opts:['联合对抗','倒三角','三角缠','纠缠与疏离'],ans:'A',exp:'联合对抗：母亲偏袒小华并与父亲吵架，小华也与父亲吵架，形成了母亲和小华联合对抗父亲的结构。'},
+{q:'二级智力残障者小刘无生活自理能力，母亲摔跤住院，哥哥妹妹在外地。社会工作者老沈采用个案管理为其提供服务。体现协调者角色的是（ ）',opts:['了解小刘需求，安抚焦躁情绪','链接志愿者资源提供临时照护','联系政府部门安排小刘临时入住托养机构','帮助小刘申请临时救助解决生活开支'],ans:'C',exp:'协调者：评估服务对象问题，拟订服务计划，帮助接触可能提供服务的专业人员，协调不同服务提供者之间的相互沟通。联系政府部门安排入住托养机构体现协调者角色。'},
+{q:'社会工作者老潘在职业技术学校辅导学生就业，部分学生觉得缺乏社会经验对未来迷茫。老潘运用增能理论，体现人际层次增能的是（ ）',opts:['联络相关企业进行校园招聘','发现自我优势增强求职信心','开展求职面试技能培训','组织学生分享求职经验'],ans:'D',exp:'人际层次增能：个人和他人合作促成问题解决的经验。组织学生之间交流和分享，互相学习支持，建立和利用彼此的社会网络，增强能力和信心。'},
+{q:'老王是社工机构负责人，采取民主型领导方式管理。符合民主型领导方式的是（ ）',opts:['侧重布置任务较少主动监督','采取双向沟通，员工可参与项目方案决策','强调工作纪律指导员工按要求完成任务','鼓励员工自主独立调解员工间矛盾'],ans:'B',exp:'民主型领导方式：领导者与员工平等交流，鼓励员工参与决策过程，充分发挥主动性和创造性，让员工感受是组织重要一员。'},
+{q:'服务对象小越经过半年辅导，已能冷静面对与父母矛盾、学会沟通。社会工作者最适宜的做法是（ ）',opts:['联系小越父母邀请参加家长心理学堂','走访小越学校建议增设沟通技巧课堂','转介小越给其他社会工作者跟进后续服务','告知小越服务可以结束并对进步给予肯定'],ans:'D',exp:'服务对象实现服务目标、掌握相应能力后，社工可适时终止服务，并对成长进步进行积极肯定，帮助巩固成果增强自信。'},
+{q:'社会工作者小关为探访社区高龄老人的志愿者开设成长小组。组员表达"希望学到沟通技巧""了解老年人特点""成为朋友一起合作"。该小组处于（ ）',opts:['开始阶段','转折阶段','成熟阶段','结束阶段'],ans:'A',exp:'开始阶段：组员刚加入小组彼此陌生，对小组充满好奇与期待，会表达对小组的期望和需求，希望通过小组实现个人目标。'},
+{q:'关于社会策划模式特点的说法正确的是（ ）',opts:['强调可采取激进方式解决社会问题','能充分培养居民社会意识和责任','自上而下地规划和推动社区问题解决','一般运用参与观察法确定社区需要'],ans:'C',exp:'社会策划模式特点：注重任务目标实现、强调理性原则、注重自上而下的改变、指导社区未来变化。由专家运用专业知识规划和推动问题解决。'},
+{q:'社会工作者小胡为失能老人照顾者开设支持小组。赵阿姨分享照顾无力感后无人主动发言，小胡说"谢谢赵阿姨分享，其他朋友有没有类似经历或方法帮助赵阿姨？"运用的技巧是（ ）',opts:['促进组员相互回馈','适当帮助梳理','帮助组员相互理解','及时进行小结'],ans:'A',exp:'促进组员相互回馈：小胡鼓励其他组员分享类似经历或提供帮助的方法，促进组员之间的互动和回馈。'},
+{q:'某社工机构采取零基预算法规划下一年度财务预算，正确的做法是（ ）',opts:['以项目为出发点按每个项目方案需要编制预算','以当年预算为出发点适当增加比例编制明年预算','以基本运营状况为基础汇总每项服务预算编制下年度预算','以机构没有钱为出发点根据下年度实际需要编制预算'],ans:'D',exp:'零基预算法：每年开始制定下一年度预算时以没有钱为出发点，根据机构在来年的实际需要而作出预算，不依赖上一年度数据。'},
+{q:'老张独生子在国外定居，老两口入住养老院。老张身体较好，老伴患心血管疾病靠轮椅出行。最近老伴被传染流感引发肺炎突然去世。老张无法接受，不吃不喝，希望尽快追随老伴而去。社会工作者最适宜的做法是（ ）',opts:['帮助老张形成对老伴离世的理性认识','联系老张儿子协助处理老伴后事','评估老张自杀风险因素并进行危机干预','邀请心理咨询师为老张进行哀伤辅导'],ans:'C',exp:'题干提到老张"不吃不喝，希望尽快追随老伴而去"，涉及生命安全，需马上评估自杀风险因素并进行危机干预。'},
+{q:'最适合采取定性研究的是（ ）',opts:['考察某县中小学生心理健康状况及影响因素','测试某家庭抗逆力量表应用于中国农村的信效度','梳理某社工机构的个案服务流程及其优缺点','检验优势视角理论对减少儿童问题行为的适用性'],ans:'C',exp:'定性研究关注对现象的深入理解包括过程、意义和背景。梳理个案服务流程及优缺点需要深入了解服务流程的具体细节和实际操作情况。'},
+{q:'某社区成立志愿服务队关爱独居老人。体现志愿者管理"控制"职能的是（ ）',opts:['梳理志愿服务需求掌握志愿者服务动机','建立志愿服务指标定期开展阶段评估总结','加强志愿服务宣传吸引更多社区居民参与','召开志愿者座谈会商讨志愿者培训方案'],ans:'B',exp:'控制职能：建立评估标准和方法对志愿者工作进行评估。建立志愿服务指标定期开展阶段评估总结，确保服务质量和效果。'},
+{q:'在残障人士教育小组最后一节活动中，小组凝聚力大大增强，组员对离开小组有顾虑。小王引导分享感受并鼓励设定未来目标。运用的对小组整体介入技巧是（ ）',opts:['改变小组对组员的吸引力','改变沟通和互动模式','改变小组文化','有效利用小组整合动力'],ans:'A',exp:'改变小组对组员的吸引力：随着凝聚力增强，组员可能过于依赖小组，社工鼓励谈论这些感受并澄清这是正常体验，减轻依赖小组的恐惧感。'},
+{q:'服务对象小方离异独自抚养6岁儿子，认为自己收入微薄没能力给孩子好生活。小赵依据认知行为治疗模式运用苏格拉底式提问，最适宜的是（ ）',opts:['"您的意思是现在收入较低所以觉得自己是个失败的母亲对吗？"','"如果一个朋友跟您说她挣钱不多不是个好妈妈您会怎么宽慰她呢？"','"这说明孩子不仅需要物质支持也需要妈妈的陪伴和关爱是这样吗？"','"您觉得只要经济条件好就能成为好母亲吗？还有没有其他重要因素？"'],ans:'B',exp:'苏格拉底式提问：通过对话揭示无效思维方式。让服务对象站在他人角度思考，意识到自己对朋友的宽慰同样适用于自己，挑战消极评价。'},
+{q:'社会工作者老梁为社区随迁老人开展服务。老人为照顾孙辈从家乡来到陌生城市，因方言与邻里交流困难，育儿观念与子女有差异产生矛盾。运用系统理论最恰当的服务目标是（ ）',opts:['协助随迁老人适应城市生活节奏','协助子女满足随迁老人情感需求','协助有关部门规划托育设施满足幼儿照顾需求','协助随迁老人与其子女相互调节彼此间互动关系'],ans:'D',exp:'系统理论：服务对象问题来自其所在系统。随迁老人面临困境包括适应新城市和与子女的沟通问题，最恰当目标是帮助建立更有效沟通和互动关系。'},
+{q:'社会工作者小胡拟开设社区矫正对象互助小组。属于小组需求评估的是（ ）',opts:['通过观察服务对象间沟通方式评估形成支持性关系可能性','通过观察评估服务对象情绪管理能力和社交技巧变化','通过访谈服务对象对未来生活期待评估正向社会支持情况','通过访谈了解服务对象对生活不满和担忧评估社会适应情况'],ans:'D',exp:'需求评估：在小组筹备阶段了解服务对象具体需求和问题，帮助社工全面掌握社会适应情况，设计针对性小组活动。'},
+{q:'社会工作者小朱制定志愿者激励制度，召集志愿者谈谈过去三个月志愿服务收获和体会。主要体现了志愿者督导的（ ）',opts:['行政功能','支持功能','教育功能','管理功能'],ans:'B',exp:'支持功能聚焦志愿者心理需求，通过分享会提供情感认同、价值感和归属感。分享收获和体会促进情感支持和团队凝聚力。'},
+{q:'17岁小倩总喜欢找朋友玩，遇到问题更愿和朋友诉说，认为朋友说的比父母更有道理。这反映同辈群体的特点是（ ）',opts:['平等性','认同性','独特性','开放性'],ans:'B',exp:'认同性：同辈群体是个人自由选择的结果，成员间相互依赖，对群体有较高心理归属感和较强认同性。小倩更愿和朋友一起并认为朋友更有道理，反映了认同性。'},
+{q:'关于社区工作特点说法正确的是（ ）',opts:['强调社会结构稳定性维持既有社区资源分配方式','从微观层面介入问题挖掘个人解决自身问题潜能','采取结构取向视角分析社会环境对个人影响','发掘运用治疗性因素促进居民意识改变和自我成长'],ans:'C',exp:'社区工作特点：分析问题视角更为结构取向、介入问题层面更为宏观、具有一定政治性、富有批判和反思精神。采取结构取向视角分析社会环境对个人影响。'},
+{q:'大学生小李认为自己不够聪明，担心考试不过，缺乏自信。社会工作者老刘依据认知行为理论帮助重构认知，适宜的做法是（ ）',opts:['启发小李思考焦虑是生活一部分是成长信号','挑战小李部分想法引导反思这些想法的合理性','帮助小李将"焦虑"与自己分离减少内疚和自责','引导小李关注自身长处了解自己特长和优势'],ans:'B',exp:'认知行为理论核心是识别和挑战不合理认知。挑战小李部分想法引导反思合理性，直接针对认知偏差进行"认知重构"。'},
+{q:'关于同辈督导团体组成技巧的说法正确的是（ ）',opts:['团体成员需签订契约并明确会议召开周期和人员分工','每次会议需外聘资深社会工作者担任督导者主持会议','参与会议人数根据督导对象需求和兴趣可多可少','督导者在评价和提出建议时需考虑督导对象感受'],ans:'A',exp:'同辈督导团体组成技巧：成员签订明确契约，说明会议周期、地点、持续时间、程序等，明确角色分工，保证坚持参加。'},
+{q:'独居高龄老人刘奶奶腿部意外受伤，小唐建议去养老照料中心但刘奶奶不愿离开家。一周后小唐上门发现腿部肿胀溃疡并发热但刘奶奶坚持不去医院。最适宜做法是（ ）',opts:['联系专业人员上门提供紧急医疗服务','链接志愿者资源提供每日上门探访','尊重刘奶奶意愿让其待在家中养伤','邀请邻居劝说刘奶奶入驻养老照料中心'],ans:'A',exp:'刘奶奶出现肿胀溃疡并发热表明健康状况危急需立即专业医疗帮助。联系专业人员上门提供紧急医疗服务是当前最紧迫最合适的措施。'},
+{q:'老林开小饭馆一年后倒闭欠债，无法接受现实变得焦躁整日喝酒麻痹自己，经常对家人无端发火。上述行为被认为是偏差行为的判断依据是（ ）',opts:['统计学标准','个人主观体验','行为的适应性标准','社会规范与价值标准'],ans:'C',exp:'行为适应性标准：正常行为符合社会准则能根据要求行事。老林酗酒发火严重影响家庭关系和社会适应，明显损害社会功能，符合行为的适应性标准。'},
+{q:'某地未成年人保护站策划孤独症儿童艺术治疗项目。项目负责人拟通过私人恳请方式筹集经费，属于私人恳请的是（ ）',opts:['向公益基金会申请项目资助','开展孤独症儿童创意绘画作品展','利用公益网站发布项目相关信息','向潜在捐款人表达需求寻求帮助'],ans:'D',exp:'私人恳请：机构领导者、员工和志愿者与潜在捐款人面对面会谈表达需求寻求帮助请求捐款，是注重人际关系的筹款方式。'},
+{q:'某儿童福利院将"物质帮扶"转变为"物质帮扶""精神关爱"相结合，从社会服务机构规划角度看，属于运作性计划的是（ ）',opts:['保证在院儿童获得充分照顾','满足在院儿童每人一个微心愿','促进在院儿童全面健康成长','提高在院儿童善用余暇能力'],ans:'B',exp:'运作性计划：中层和基层管理者共同拟定，对机构目前工作订立具体可测量的短期服务指标，如年度计划。满足每人一个微心愿是具体可测量目标。'},
+{q:'李大爷退休后觉得自己被社会遗忘。社区工作者小侯鼓励李大爷在"银发互助"小组中讲述问题、介绍经历特长、与组员讨论如何适应退休生活。依据人本主义理论，体现的基本价值是（ ）',opts:['群体成员彼此之间有差异','人们具有自由表达的权利','人们在社会中彼此负有责任','人们有质疑专业人员的权利'],ans:'B',exp:'人本主义基本价值：人们具有自由表达的权利，要重视创造鼓励表达的气氛。小侯鼓励李大爷在小组中讲述问题和经历体现了自由表达权利。'},
+{q:'社会工作者小苗服务阿尔兹海默病老年人。督导者老于从教育性督导角度出发，督导内容的重点是（ ）',opts:['协助小苗认识自己所在岗位职责及工作规范','协助小苗了解阿尔兹海默病老年人行为特征','协助小苗理解本机构项目进度管理具体要求','协助小苗发现自己工作成效增强自我肯定'],ans:'B',exp:'教育性功能：督导者不仅要提供完成工作所需知识，更要协助社工由"知"转为"行"。帮助了解疾病行为特征是教育性督导。'},
+{q:'关于"相互契合"技巧说法正确的是（ ）',opts:['相互契合重点是督导者与督导对象寻找和面对要解决的问题','相互契合核心是持续澄清双方期待和要求','相互契合关键是督导者与督导对象寻找共同感受建立信任','相互契合焦点是持续对话探索彼此定位'],ans:'A',exp:'相互契合：通过对话澄清督导者与被督导者角色期望、工作目标及彼此要求，确保双方在督导过程中方向一致。核心是持续澄清双方期待和要求。'},
+{q:'社区工作者小朱负责"一老一小"服务，计划为老年人开设"生命回顾"主题小组。有老人因听力不好犹豫是否参加，女儿非常希望父亲参与并打算代报名。根据社会工作伦理最适宜的做法是（ ）',opts:['向老人仔细介绍活动内容由其自主确认是否参加','考虑老人身体情况建议老人放弃报名','简化介绍内容快速让老人签字确认参加','让女儿代替老人签字确认无需再向老人解释'],ans:'A',exp:'社工实践中尽力鼓励服务对象自我决定，目的是发挥潜能使其在自助中成长。需向老人仔细介绍由老人自主确认是否参加，尊重自决权。'},
+{q:'团体督导中，督导者老王最适宜采用的主持技巧是（ ）',opts:['要求督导对象每月参加督导会议以保证可持续性','在每一个议题讨论后进行"段落总结"并形成结论','引导督导对象提出意见建议并鼓励相互辩论','要求督导对象每次督导结束后及时提交督导记录'],ans:'B',exp:'团体督导主持技巧：督导者应在讨论每个段落作"段落总结"形成结论，在督导结束时归纳形成清晰具体结论以便被督导者领悟并应用于实践。'},
+{q:'13岁服务对象小智面谈中告诉社工小林不小心点燃小区车棚，物业公司正在查询肇事者。小智诉说恐惧和担忧，承诺以后不玩火，要求小林保密。根据伦理原则，最适宜做法是（ ）',opts:['告知保密例外与小智一起讨论主动承担责任的重要性','拒绝为小智保守秘密立即联系小智父母讨论赔偿','要求小智立即向物业公司如实告知自己错误行为','考虑未造成人员和重大财产损失决定为小智保密'],ans:'A',exp:'当行为可能危害他人或社会时需考虑保密例外。告知保密例外同时引导主动承担责任，既尊重服务对象自主权又履行保护他人安全的责任。'},
+{q:'社会工作者带领儿童体验乱扔垃圾等不文明行为危害，引导儿童分析问题探索解决方案并参与实际行动。从地区发展模式角度看社工扮演的角色是（ ）',opts:['经纪人','咨询者','教育者','中介者'],ans:'C',exp:'通过带领儿童体验社区问题危害，主要目的是教育儿童认识社区问题并培养参与治理能力，传递知识、引导反思促进成长，是教育者角色。'},
+{q:'定量资料统计分析时需判定双变量间关联状况。最有可能"前者为因后者为果"的一对变量是（ ）',opts:['父亲生育意愿与女儿生育意愿','家庭社会经济地位与子女教育成就','参与救灾人数与灾后重建效果','社区流动人口比例与社区公共服务可及性'],ans:'B',exp:'家庭经济地位（因）通常被认为是影响子女教育成就（果）的重要因素。时间上家庭经济状况先于子女教育阶段，逻辑上更高经济地位可提供更好教育资源。'},
+{q:'最能体现社区工作过程目标的是（ ）',opts:['为社区困难家庭发放生活物资','组织居民商讨社区环境改造议题','为社区居民翻新改造老旧设施','邀请规划师设计花园改造方案'],ans:'B',exp:'过程目标：培养社区居民能力，促进社区整体发展和居民自我成长。组织居民参与讨论可增强居民解决问题能力、培养交流协商合作能力。'},
+{q:'张女士最近与丈夫关系紧张常吵架。小孙与张女士进行4次会谈后根据观察资料分析矛盾焦点及发展变化过程。小孙做法属于（ ）',opts:['对问题横向预估','对环境资料分析','对问题纵向预估','对社会影响分析'],ans:'C',exp:'纵向分析：分析服务对象问题发展变化过程，包括问题从何时开始、经历哪些重要影响事件以及服务对象曾做过什么努力。题中小孙聚焦问题历史演变。'},
+{q:'社工小林发现参与社区治理的居民较固定新生力量很少，运用社会工作研究方法研究居民社会资本与社会活动间关系。关于该研究直接功能正确的是（ ）',opts:['有助于让居民感受社会治理现实情况','有助于社会工作者小林反思自我增能','有助于优化社工服务机构对内管理流程','有助于发现居民信任对社区治理效果的影响'],ans:'D',exp:'直接功能：在专业层面可改善社会工作实践和提升社会理论。该研究直接功能是有助于发现居民信任对社区治理效果的影响。'},
+{q:'社会工作者为大学生开设"职场启航"就业辅导小组。组员能客观看待自己、主动分享面试经验和资源。该小组所处阶段最适宜做法是（ ）',opts:['让有不同观点组员站在对方角度理解所选职业','开展职业性格测试帮助组员认识自己职业倾向','进行"我的职业成长之旅"分享会引导回顾进步','鼓励组员列出心仪职业清单据此完善简历投递'],ans:'D',exp:'小组已进入成熟阶段，组员有明确目标能积极互动分享。鼓励列出心仪清单完善简历投递非常适合此阶段，组员已具备求职准备需具体行动计划推动。'},
+{q:'张大爷退休后积极参加社区巡逻和邻里纠纷调解等志愿服务，认为这才是有意义的生活。依据马斯洛需要层次理论，属于（ ）',opts:['生理需要','安全需要','尊重需要','自我实现需要'],ans:'D',exp:'自我实现需要：最高层次需要，实现个人理想抱负，发挥个人最大潜能，是一种创造和自我价值得到体现的需要。张大爷通过贡献社会来实现个人价值和潜能。'},
+{q:'南南从小被送到农村和爷爷奶奶生活，初中后被接回父母身边，不适应新环境，在校不爱说话。某次被老师批评突然嚎啕大哭，还用小刀划伤自己表示不想活了。社工小彭开展危机介入服务最先要做的是（ ）',opts:['迅速评估南南的危险性行为','联系父母让他们关心南南','分析南南自伤行为的原因','帮助南南了解对自己看法'],ans:'A',exp:'危机介入模式首要任务：迅速了解服务对象主要问题、快速作出危险性判断、有效稳定服务对象情绪。根据南南情况，先做的是迅速评估危险性行为确保安全。'},
+{q:'小张搭建家庭照顾者交流平台，让照顾者分享经验促进相互支持。根据社区照顾模式，建立的网络属于（ ）',opts:['社区紧急支援网络','正式照顾支持网络','服务对象自助网络','提供直接服务的网络'],ans:'C',exp:'服务对象自助网络：建立以服务对象为核心成员的互助小组，帮助他们分享经验提升自信形成互相支持。小张搭建交流平台让照顾者分享经验相互支持。'},
+{q:'小组活动中小美和小兰讨论时观点不一致发生争执：小美说"你不就是成绩差点努力点就是了"，小兰说"你根本不了解我的情况"。最适宜回应是（ ）',opts:['"你们不应该争吵要相互理解"','"小美说得也有些道理小兰不要太敏感"','"关于这个问题我们就讨论到这里开始下一个问题"','"小美和小兰看法有分歧其他朋友怎么看？"'],ans:'D',exp:'中立技巧：社工不偏袒任何一方，不判断他人意见，将讨论引导到小组整体层面。让其他组员参与讨论可促进整体成长。'},
+{q:'居委会邀请城管部门一起现场勘察确认居民投诉问题。从分析组织间关系角度看，体现的关系类型是（ ）',opts:['交换式关系','权利依赖关系','协调式关系','利益共赢关系'],ans:'B',exp:'居委会有权组织居民诉求但没有执法权，城管部门有执法权但需要居委提供线索和信息。这是典型的权利依赖关系。'},
+{q:'社工小秦准备采用行动研究方法对社会议事协商过程进行研究。最能体现行动研究特点的是（ ）',opts:['邀请高校社工专业老师到社区独立开展研究','参与社会议事协商工作记录并反思自己工作策略','以建构具有地区特色社区治理理论为研究目标','向居民发放问卷收集对社区议事协商满意度评分'],ans:'B',exp:'行动研究特点：研究者即实践者，边实践边研究。参与议事协商工作并记录反思工作策略，体现了行动研究的核心特征。'},
+{q:'规划儿童友好步道时遭部分居民反对，儿童家长认为能保障出行安全。根据伦理原则应优先考虑（ ）',opts:['差别平等','保护生命','自由自主','最小伤害'],ans:'B',exp:'伦理决策原则顺序中保护生命排在第一位。建设步道实现人车分流保障儿童出行安全，涉及儿童生命安全保护，应优先考虑。'},
+{q:'初一学生小平厌学不与小伙伴交流。小周采用反思性直接治疗方法引导回顾成长过程中遇到的主要问题与影响因素特别是老师同学影响。符合做法的是（ ）',opts:['现实情况反思','社会问题反思','心理动力反思','人格发展反思'],ans:'C',exp:'反思性直接治疗包含三种类型：现实情况反思（对环境及关系的反思）、心理动力反思（对内心的反思）、人格发展反思（对早年经验的反思）。小周引导小平回顾的问题和影响因素属于心理动力反思。'},
+{q:'社工小陈向督导老张表示项目将要结项需抓紧完成服务任务准备评估资料，经常加班导致与同事沟通缺乏耐心。小陈压力来源最可能是（ ）',opts:['服务对象','服务机构','同事关系','社会地位'],ans:'B',exp:'压力来自服务机构层面的工作负荷和时间压力。项目结项阶段需要完成大量工作（服务任务、评估资料、评估报告），这是机构层面的组织性压力。'},
+{q:'小俞对自己要求严格连续多次获销售冠军但仍非常焦虑担心业绩下滑被辞退。社工老冯求助。运用精神分析理论的是（ ）',opts:['"您担忧工作表现可能提醒您内心深处对自己有较高期待"','"您给自己太多压力了可以学习一些放松技巧"','"您已做得非常好即使有业绩波动也很正常"','"即使业绩下滑您也会从这样经历中学到有用东西"'],ans:'A',exp:'精神分析理论关注潜意识、早期经历对人格的影响以及自我防御机制。A选项将小俞的担忧解释为内心深处（潜意识）对自我的高期待，体现了精神分析视角。'},
+{q:'小赵发现部分认知障碍老人缺乏疾病自我管理能力，家属缺少照顾技巧还有烦躁情绪。计划提供多个小组服务。属于支持小组的是（ ）',opts:['引导照顾者分享照顾经验形成彼此互助小组','帮助认知障碍老人学习健康自我管理知识小组','协助照顾者在逆境中发掘潜能提升自我小组','纠正对疾病非理性认知舒缓负面情绪小组'],ans:'A',exp:'支持小组：情绪支持、经验分享，组员间相互支持、同理。引导照顾者分享照顾经验形成彼此互助支持，是支持小组的典型形式。'},
+{q:'某社工服务机构选派社工小杨负责帕金森患者非药物干预项目。项目开始前审核人员资质和服务伦理，始终坚持服务操守，评估显示成效显著。反映的是（ ）',opts:['财务交代','行政交代','专业交代','服务交代'],ans:'B',exp:'行政交代：对机构规章制度遵守、服务伦理审核和资质审查、项目管理和评估。审核人员资质和服务伦理、坚守服务操守、评估服务成效，体现了行政交代。'},
+{q:'关于观察法说法正确的是（ ）',opts:['观察日记主要记录观察者的反思','观察内容取决于研究者临场发挥','观察法可充分保证观察资料客观性','观察法需研究者对观察内容进行实质性解释'],ans:'D',exp:'观察法不仅是简单记录所见所闻，还需要研究者对观察内容进行深入分析和实质性解释，才能得出有意义的结论。'},
+{q:'服务对象:"最近心情不好什么都不想做，喝酒能让好受一点。"社工:"喝酒让您暂时感觉放松但不能真正解决问题，不加以控制会伤害身心健康。"运用的技巧是（ ）',opts:['对质','澄清','同理','忠告'],ans:'D',exp:'忠告：社工直接指出喝酒虽然暂时放松但不能真正解决问题，持续饮酒会伤害身心健康，这是对服务对象行为后果的直接告知和建议。'},
+{q:'社区有多支居民文体团队日常活动丰富多彩但基本自娱自乐较少参与社区事务。小刘打算引领文体团队参与公益活动。从社区社会组织管理角度最适宜的做法是（ ）',opts:['协助居民文体团队成员重新推选出团队负责人','要求居民文体团队成员注册登记为社区志愿者','引导居民文体团队成员研讨组织服务发展规划','安排居民文体团队成员参加大型商业演出活动'],ans:'C',exp:'引导团队研讨组织服务发展规划使团队从自娱自乐转向参与社区服务，通过引导成员思考和讨论规划来增强社会责任感，符合社区社会组织管理目标。'},
+{q:'社会工作者小顾开设"快乐成长安全相伴"小组提升留守儿童自我保护意识。带领组员实地观察识别风险、绘制安全问题漫画、排练情景剧。运用的小组工作模式是（ ）',opts:['治疗模式','社会目标模式','互动模式','发展模式'],ans:'B',exp:'社会目标模式：培养社会意识和责任，促进社会变迁。小组旨在提升留守儿童自我保护意识，培养识别风险和应对能力，进而影响社区更多留守儿童，体现社会目标模式。'},
+{q:'玲玲父母工作繁忙无暇陪伴管教，对10岁玲玲百依百顺非常溺爱，导致在家说一不二考虑问题以自我为中心。最可能导致她形成（ ）',opts:['清高孤傲个性','反抗权威型人格','反社会型人格','自律自信个性'],ans:'A',exp:'过度溺爱型教养方式容易导致孩子以自我为中心、在家说一不二，这种教养方式最可能导致孩子形成自我中心、清高孤傲的个性。'}
+];
+
+const EXAM_MULTI = [
+{q:'小王热爱运动不幸遭遇车祸下肢瘫痪陷入绝望自我封闭拒绝康复训练。社工老夏帮助理解人生意外中痛苦无法避免分享有类似经历重新开始生活的残障人士案例，告诉躯体能力受限但仍可决定如何生活，建议多参加残障人士自助组织活动。体现的存在主义理念有（ ）',opts:['个人在主观上是有选择的能力','个人成长需求与他人互动','个人具有内在价值尊严和能力','个人有能力运用理性控制自己命运','对过去经验的解释影响个人未来行动'],ans:['A','C']},
+{q:'在关于退休后如何丰富生活的小组讨论中：李大爷长时间讲述自己规划退休生活导致其他组员无机会分享；王阿姨反复说明开心最重要；赵大爷一直谈年轻时数次调动工作。面对此情况适宜回应有（ ）',opts:['李大爷退休生活很丰富让我们也听听其他朋友想法','王阿姨想法很好可以讲讲让退休生活充实的具体做法','赵大爷年轻时经历很丰富可以分享退休后如何丰富生活','李大爷分享很精彩为我们如何充实规划退休生活提供参考','王阿姨也说得很好只要保持良好心态就能积极面对退休生活'],ans:['A','D']},
+{q:'小组过程评估资料有（ ）',opts:['行为记录表','成长日记','小组满意度量表','小组过程记录','小组目标实现测量表'],ans:['A','B','D']},
+{q:'运用生态系统理论评估留守儿童需求应收集的资料有（ ）',opts:['儿童行为特点','儿童家庭经济状况','儿童主要照顾者基本情况','儿童与社区同辈群体交往情况','儿童对于社会工作专业的认识'],ans:['A','B','C','D']},
+{q:'城市微更新项目中体现社会工作者间接服务角色的是（ ）',opts:['与相关部门积极沟通为社区微更新项目争取更多资源','分析社区微更新存在问题向有关部门提出政策改进建议','召开居民代表会议宣讲社区微更新方案并动员居民参加','持续跟进监督评估社区微更新项目进展确保项目进行','协调施工方与居民关系避免因微更新工程改造引发矛盾'],ans:['A','B','D']},
+{q:'督导者小何对新人开展督导时经常运用开展话题技巧。属于"开展话题"技巧的有（ ）',opts:['由常见事例开始逐步发展到特殊问题','积极聆听并尝试理解督导对象提出的问题','掌握督导对象最关注事件及对事件的反应','对督导对象回应不确定时可用沉默表示','控制督导对象工作表现收集分享资料'],ans:['A','B','C','D']},
+{q:'王女士离婚后独自抚养女儿，因失业家庭经济困难。电话中向社工哭诉活没有奔头。小余走访发现王女士长期服用安眠药，女儿身材瘦小身上多处淤青。王女士情绪崩溃承认两次醉酒后推搡女儿哀求不要上报。小余面临的伦理问题有（ ）',opts:['知情同意','双重关系','多元文化','保密','服务对象自决'],ans:['A','D','E']},
+{q:'针对中老年骨质疏松患者实施社区健康促进项目，动员居民成为健康志愿者。部分居民以缺乏医学知识和表达能力不足为由谢绝。适宜做法有（ ）',opts:['展示成功案例','鼓励相互帮助','承诺中途可退','邀请明星参加','强调熟人参与'],ans:['A','B']},
+{q:'老旧小区改造过程中上下水管线改造需全体居民同意方能施工。部分家庭因房屋新装修有卧床病人等原因不愿意更换，造成改造停滞。社区工作者采用地区发展模式开展服务恰当的做法有（ ）',opts:['展示拆除管线让居民对其锈蚀和肮脏有直观了解','组织楼门议事协商会增进邻里间相互理解形成共识','引导本单元居民拨打市民热线投诉不愿改造居民','邀请施工方代表一起上门说明管线改造利弊和流程','协调施工方代表安抚邻里居民情绪劝其放弃改造'],ans:['A','B','D']},
+{q:'街道社工站将原有服务项目进行梳理汇总形成社区照顾服务"电子清单"便于居民自主选择。属于非正式照顾资源的有（ ）',opts:['作业零压力：招募大学生志愿者为社区儿童提供学业辅导','长者食堂：链接养老机构为社区居家老年人提供送餐上门','金融反诈：联合周边银行网点为社区老年人开展预防电信讲座','喘息一日：协调托养机构每周为居家重度肢体残疾人提供照料','敬老"益"剪：邀请爱心人士上门为高龄老年人提供理发服务'],ans:['A','E']},
+{q:'关于为社区社会组织负责人培养议题开展团体督导，为提升社区工作者自主思考和解决问题能力恰当做法有（ ）',opts:['在督导会议前向社区工作者征集目前困惑以及期望解决的问题','在督导会议中带领社区工作者分享经验和观点来回应他人的问题','在督导会议中邀请社区工作者介绍其培育组织负责人的心得体会','在督导会议前给社区工作者提供一些组织负责人培育的典型案例','在督导会议中给社区工作者讲解组织负责人培育的内容及方法'],ans:['A','B','C','D']},
+{q:'88岁徐奶奶入住养老院身体功能退化严重不能独立行走情绪不稳定有轻度抑郁。与子女关系紧张无法与其他老人建立友善关系。社工个案管理体现倡导者角色的有（ ）',opts:['说服子女经常到养老院陪伴徐奶奶','教授徐奶奶与其他老人相处技巧','联系心理咨询师定期为徐奶奶服务','链接社会爱心人士到养老院开展志愿服务','协调护理员和康复师共同监护徐奶奶身体状况'],ans:['C','D','E']},
+{q:'老年健康关爱服务项目实施过程包括：开展社区调研明确优先次序；成立项目工作小组明确各自职责；定期与社区卫生服务中心等召开联席会议；季度对照方案检查进度。体现社会服务机构运作功能性环节的有（ ）',opts:['协调','沟通','控制','授权','宣传'],ans:['A','C']},
+{q:'端午节前夕小吴在社区开展"粽情一夏"社区融合活动。准备了不同口味粽子，发布通知告知各项活动具体时间及报名方式，由居民自主选择参与。体现的社会工作专业价值观实践原则有（ ）',opts:['接纳','保密','个别化','权利和责任对等','参与者自决'],ans:['A','C','E']},
+{q:'10岁小杰父母离异由祖父母抚养家庭经济困难缺乏父母关爱在学校表现内向自信较低。经过几个月介入行为心理都发生改变拟开始结案前评估。属于效果评估的有（ ）',opts:['记录小杰在学校出现攻击性行为的频率变化情况','运用儿童自尊感量表测量小杰自尊感水平变化','访谈小杰祖父母分析家庭环境对小杰的影响','采用学业倦怠问卷评估小杰学业压力严重程度','观察小杰课堂上参与度及课外与同学互动频率'],ans:['A','B','D','E']},
+{q:'外卖骑手面临工作时间长工作强度大无处休息和交通安全风险高等问题。根据实际需求提供多样关怀与帮助。满足外卖骑手中介需要的有( )',opts:['链接辖区商户资源为外卖骑手提供饮用水','联系辖区医院为外卖骑手开展健康义诊服务','建议外卖平台关注外卖骑手心理健康状况','倡导建设驿站为外卖骑手提供便捷休息场所','邀请交通警察为外卖骑手详细介绍交通规则'],ans:['A','B']},
+{q:'关于社会工作批判主义方法论的说法正确的有( )',opts:['解释是通过实践验证的','社会工作研究的目的是发现客观规律','对人的能动性采取有限自主性的立场','通过溯因推理来推进对社会现实的解释','社会工作研究在价值上应采取相对主义立场'],ans:['C','D']},
+{q:'下列服务中属于社会工作服务领域扩展的有( )',opts:['为高龄独居困境老人提供精准帮扶服务','为居家养老半失能老人提供日间照顾服务','为计划重返职场全职妈妈提供就业培训','为事实无人抚养儿童链接资源保障基本生活','以投资教育和技能培训为导向的发展性社会工作'],ans:['A','B','C','D']},
+{q:'从志愿者管理角度出发正确的做法有( )',opts:['建立多样化的志愿者激励制度','在招募阶段明确志愿者需求及志愿者参与动机','活动结束后表彰优秀志愿者要求其他志愿者到场','对志愿者开展培训内容包括服务理念和服务技巧','活动过程中为志愿者制定任务分配表进行监督管理'],ans:['A','B','D','E']},
+{q:'根据社会工作研究报告一般结构报告最前面为标题和引论最后面为讨论和建议附录及参考文献。其他部分还应包括( )',opts:['研究问题','文献回顾','研究方法','研究发现','任务来源'],ans:['A','B','C','D']}
+];
+
+// ==================== 核心逻辑 ====================
+function loadUsers(){
+  let users = [];
+  for(let i=0;i<localStorage.length;i++){
+    let k = localStorage.key(i);
+    if(k.startsWith('sw_study_')) users.push(k.replace('sw_study_',''));
+  }
+  return users;
+}
+
+function loadUserData(name){
+  let raw = localStorage.getItem('sw_study_'+name);
+  if(raw){
+    try{return JSON.parse(raw);}catch(e){}
+  }
+  return createNewData(name);
+}
+
+function createNewData(name){
+  // 默认2天计划
+  let schedule = {};
+  for(let i=1;i<=13;i++) schedule[i] = (i<=3) ? 1 : 2;
+  return {
+    name:name,
+    createdAt:new Date().toISOString(),
+    schedule:schedule, // {chapterId: dayNumber}
+    totalDays:2,
+    completedChapters:{}, // {chapterId:{score,pct,wrong:[qIndexes],timestamp}}
+    wrongAnswers:[], // [{chapter,qIndex}]
+    currentChapter:1,
+    currentCard:0,
+    examTaken:false,
+    examResult:null,
+    lastVisit:new Date().toISOString()
+  };
+}
+
+function saveUserData(){
+  userData.lastVisit = new Date().toISOString();
+  localStorage.setItem('sw_study_'+currentUser, JSON.stringify(userData));
+}
+
+function startLearning(userName){
+  let name = (userName || document.getElementById('userNameInput').value).trim();
+  if(!name) {alert('请输入昵称');return;}
+  currentUser = name;
+  userData = loadUserData(name);
+  saveUserData();
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('displayName').textContent = name;
+  renderAll();
+}
+
+function renderAll(){
+  renderSidebar();
+  renderChapter();
+  updateProgress();
+}
+
+function switchUser(){
+  if(confirm('切换到其他用户？当前进度已自动保存。')){
+    document.getElementById('app').style.display='none';
+    document.getElementById('landing').style.display='flex';
+    renderStoredUsers();
+  }
+}
+
+function toggleSchedule(){
+  let el = document.getElementById('schedule-panel');
+  el.style.display = el.style.display==='block'?'none':'block';
+  if(el.style.display==='block') renderScheduleSetup();
+}
+
+function addDay(){
+  userData.totalDays++;
+  saveUserData();
+  renderScheduleSetup();
+}
+
+function renderScheduleSetup(){
+  let days = userData.totalDays || 2;
+  let schedule = userData.schedule;
+  let tabsHtml = '', daysHtml = '';
+  for(let d=1;d<=days;d++){
+    tabsHtml += `<span class="schedule-tab${d===1?' active':''}" onclick="switchDayTab(${d})">第${d}天</span>`;
+    let chaptersHtml = '';
+    for(let c=1;c<=13;c++){
+      let ch = CHAPTERS.find(x=>x.id===c);
+      let checked = (schedule[c]||1) === d ? 'checked' : '';
+      chaptersHtml += `<label><input type="checkbox" ${checked} onchange="moveChapter(${c},${d},this.checked)">${c}. ${ch.title}</label>`;
+    }
+    daysHtml += `<div class="day-plan" id="dayPlan${d}" style="display:${d===1?'block':'none'}"><h4>📅 第${d}天</h4><div class="chapters-grid">${chaptersHtml}</div></div>`;
+  }
+  document.getElementById('dayTabs').innerHTML = tabsHtml;
+  document.getElementById('scheduleDays').innerHTML = daysHtml;
+}
+
+function switchDayTab(day){
+  userData.totalDays = Math.max(userData.totalDays, day);
+  saveUserData();
+  for(let d=1;d<=userData.totalDays;d++){
+    document.getElementById('dayPlan'+d).style.display = (d===day)?'block':'none';
+  }
+  let tabs = document.querySelectorAll('#dayTabs .schedule-tab');
+  tabs.forEach((t,i)=>t.classList.toggle('active',i+1===day));
+}
+
+function moveChapter(chapterId, day, checked){
+  if(checked) userData.schedule[chapterId] = day;
+  else userData.schedule[chapterId] = 1;
+  saveUserData();
+  updateProgress();
+}
+
+// Update schedule-aware progress
+function updateProgress(){
+  let completed = Object.keys(userData.completedChapters).length;
+  let pct = Math.round((completed/13)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `${completed}/13 章`;
+  document.getElementById('progressPct').textContent = pct+'%';
+  // Show current day based on schedule
+  let day = 1;
+  for(let c=1;c<=13;c++){
+    if(!userData.completedChapters[c]){ day = userData.schedule[c]||1; break; }
+  }
+  document.getElementById('timerDisplay').textContent = `⏱ Day ${day}/${userData.totalDays}天`;
+}
+
+function renderSidebar(){
+  let html = '<div class="section-title">📚 学习章节</div>';
+  for(let ch of CHAPTERS){
+    let status = '';
+    let cls = 'chapter-item';
+    if(userData.completedChapters[ch.id]){
+      cls += ' completed';
+    }
+    if(userData.currentChapter === ch.id){
+      cls += ' active current';
+    }
+    html += `<div class="${cls}" onclick="goToChapter(${ch.id})"><span class="ch-num">${ch.id}</span>${ch.title}</div>`;
+  }
+  html += '<div class="sidebar-divider"></div>';
+  let wrongCount = userData.wrongAnswers.length;
+  html += `<div class="nav-link" onclick="goToReview()">🔁 错题复习${wrongCount>0?`<span class="badge">${wrongCount}</span>`:''}</div>`;
+  html += `<div class="nav-link" onclick="goToExam()">🎯 真题终评${userData.examTaken?' ✅':''}</div>`;
+  html += `<div class="nav-link" onclick="goToReport()">📊 学习报告</div>`;
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function goToChapter(id){
+  userData.currentChapter = id;
+  userData.currentCard = 0;
+  saveUserData();
+  renderAll();
+}
+
+function renderChapter(){
+  let ch = CHAPTERS.find(c=>c.id===userData.currentChapter);
+  if(!ch) return;
+  let cards = ch.cards;
+  let ci = userData.currentCard || 0;
+  let card = cards[ci];
+  let completed = userData.completedChapters[ch.id];
+  let content = '';
+
+  if(completed){
+    // Show completed status with option to redo
+    content += `<div class="content-card"><h2>✅ ${ch.title} (已完成)</h2>
+    <p style="color:var(--muted)">正确率：${completed.pct}% | 完成时间：${new Date(completed.timestamp).toLocaleString()}</p>
+    <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="restartChapter(${ch.id})">🔄 重新学习本章</button>
+    </div>`;
+  }else{
+    content += `<div class="content-card"><h2>第${ch.id}章 ${ch.title}</h2><p style="color:var(--muted)">共${cards.length}个考点 | 知识点 ${ci+1}/${cards.length}</p></div>`;
+    content += renderCard(card);
+    content += `<div class="content-card"><div class="page-nav">
+      <button class="btn-prev" ${ci===0?'disabled':''} onclick="prevCard()">← 上个考点</button>
+      <span class="page-indicator">考点 ${ci+1} / ${cards.length}</span>
+      <button class="btn-next" onclick="nextCard()">${ci>=cards.length-1?'完成学习 →':'下个考点 →'}</button>
+    </div></div>`;
+  }
+  document.getElementById('mainContent').innerHTML = content;
+}
+
+function renderCard(card){
+  return `<div class="knowledge-card ${card.type||'blue'}">
+    <h4>${card.title}</h4>
+    ${card.content}
+  </div>`;
+}
+
+function prevCard(){
+  if(userData.currentCard > 0){
+    userData.currentCard--;
+    saveUserData();
+    renderChapter();
+  }
+}
+
+function nextCard(){
+  let ch = CHAPTERS.find(c=>c.id===userData.currentChapter);
+  if(userData.currentCard < ch.cards.length - 1){
+    userData.currentCard++;
+    saveUserData();
+    renderChapter();
+  } else {
+    // All cards done, show quiz
+    renderQuiz();
+  }
+}
+
+function restartChapter(id){
+  delete userData.completedChapters[id];
+  userData.currentChapter = id;
+  userData.currentCard = 0;
+  userData.wrongAnswers = userData.wrongAnswers.filter(w=>w.chapter!==id);
+  saveUserData();
+  renderAll();
+}
+
+// Quiz
+function renderQuiz(){
+  let ch = CHAPTERS.find(c=>c.id===userData.currentChapter);
+  let quiz = CHAPTER_QUIZZES[ch.id] || [];
+  let html = `<div class="content-card"><h2>📝 第${ch.id}章 章节检测</h2><p style="color:var(--muted)">共${quiz.length}题，每题20分，70分及格</p></div><div class="content-card">`;
+  quiz.forEach((q,i)=>{
+    html += `<div class="quiz-question" data-exp="${encodeURIComponent(q.exp||'')}"><div class="q-num">第${i+1}题</div><div class="q-text">${q.q}</div>`;
+    q.opts.forEach((o,j)=>{
+      html += `<div class="quiz-option" data-q="${i}" data-o="${j}" onclick="selectOption(this)">${String.fromCharCode(65+j)}. ${o}</div>`;
+    });
+    html += '</div>';
+  });
+  html += `<button class="btn-quiz btn-submit" onclick="submitQuiz(${ch.id})">提交检测</button></div>`;
+  html += `<div id="quizResult" style="display:none"></div>`;
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+let quizSelections = {};
+function selectOption(el){
+  let qIdx = parseInt(el.dataset.q);
+  let oIdx = parseInt(el.dataset.o);
+  // Clear other selections for this question
+  let siblings = el.parentElement.querySelectorAll('.quiz-option');
+  siblings.forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  quizSelections[qIdx] = oIdx;
+}
+
+function submitQuiz(chapterId){
+  let quiz = CHAPTER_QUIZZES[chapterId] || [];
+  let correct = 0, wrong = [];
+  quiz.forEach((q,i)=>{
+    let sel = quizSelections[i];
+    let opts = document.querySelectorAll(`[data-q="${i}"]`);
+    if(sel !== undefined && sel === q.ans){
+      correct++;
+      if(opts[sel]) opts[sel].classList.add('correct');
+    } else {
+      wrong.push(i);
+      if(sel !== undefined && opts[sel]) opts[sel].classList.add('wrong');
+      if(opts[q.ans]) opts[q.ans].classList.add('show-correct');
+    }
+    // Show explanation from data attribute
+    let qEl = opts[0]?.closest('.quiz-question');
+    if(qEl){
+      let exp = decodeURIComponent(qEl.dataset.exp||'');
+      if(exp){
+        let expDiv = document.createElement('div');
+        expDiv.className = 'explanation show';
+        expDiv.innerHTML = `<strong>📖 解析：</strong>${exp}`;
+        qEl.appendChild(expDiv);
+      }
+    }
+  });
+  let pct = Math.round((correct/quiz.length)*100);
+  let passed = pct >= 70;
+
+  // Save
+  if(passed){
+    userData.completedChapters[chapterId] = {score:correct,total:quiz.length,pct,timestamp:new Date().toISOString()};
+  }
+  if(wrong.length>0){
+    wrong.forEach(qIdx=>{
+      if(!userData.wrongAnswers.find(w=>w.chapter===chapterId && w.qIndex===qIdx)){
+        userData.wrongAnswers.push({chapter:chapterId, qIndex:qIdx});
+      }
+    });
+  }
+  saveUserData();
+
+  // Show result
+  let resultHtml = `<div class="content-card" style="text-align:center">
+    <div class="score ${passed?'pass':'fail'}">${pct}%</div>
+    <div class="detail">答对 ${correct}/${quiz.length} 题 | ${passed?'✅ 通过':'❌ 未通过（需≥70%）'}</div>
+    <button class="btn btn-primary" onclick="${passed?`advanceChapter(${chapterId})`:`retryQuiz(${chapterId})`}">${passed?'继续下一章 →':'重新检测'}</button>
+    ${!passed?`<p style="margin-top:12px;color:var(--muted);font-size:13px">也可<button class="btn btn-outline btn-sm" onclick="advanceChapter(${chapterId})">跳过此章</button>（错题已记录）</p>`:''}
+  </div>`;
+  document.getElementById('quizResult').innerHTML = resultHtml;
+  document.getElementById('quizResult').style.display='block';
+
+  // Disable submit
+  document.querySelector('.btn-submit').disabled = true;
+
+  // Check if need review after every 2-3 chapters
+  let completedCount = Object.keys(userData.completedChapters).length;
+  if(completedCount > 0 && completedCount % 3 === 0){
+    setTimeout(()=>{if(confirm('已完成'+completedCount+'章！要不要现在复习错题？'))goToReview();},1500);
+  }
+}
+
+function retryQuiz(chapterId){
+  quizSelections = {};
+  renderQuiz();
+}
+
+function advanceChapter(currentId){
+  quizSelections = {};
+  // Find next chapter in current day's schedule
+  let currentDay = userData.schedule[currentId] || 1;
+  // First try: next chapter that's in the same day
+  let candidates = [];
+  for(let c=1;c<=13;c++){
+    if(c > currentId && (userData.schedule[c]||1) === currentDay){
+      candidates.push(c);
+    }
+  }
+  if(candidates.length > 0){
+    userData.currentChapter = candidates[0];
+    userData.currentCard = 0;
+    saveUserData();
+    renderAll();
+    return;
+  }
+  // If no more chapters today, check if all done
+  let allDone = true;
+  for(let c=1;c<=13;c++){
+    if(!userData.completedChapters[c]){ allDone = false; break; }
+  }
+  if(allDone){
+    if(confirm('🎉 所有章节学习完毕！现在进行真题终评吗？')) goToExam();
+    return;
+  }
+  // Move to next day
+  let nextDay = currentDay + 1;
+  if(nextDay > userData.totalDays){
+    if(confirm('当前计划天数已用完，但还有未完成章节。要进行真题终评吗？')) goToExam();
+    return;
+  }
+  // Find first chapter of next day
+  for(let c=1;c<=13;c++){
+    if(!userData.completedChapters[c] && (userData.schedule[c]||1) === nextDay){
+      userData.currentChapter = c;
+      userData.currentCard = 0;
+      saveUserData();
+      renderAll();
+      return;
+    }
+  }
+  // Fallback
+  for(let c=1;c<=13;c++){
+    if(!userData.completedChapters[c]){
+      userData.currentChapter = c;
+      userData.currentCard = 0;
+      saveUserData();
+      renderAll();
+      return;
+    }
+  }
+  goToExam();
+}
+
+// Wrong answer review
+function goToReview(){
+  let wrong = userData.wrongAnswers;
+  if(wrong.length === 0){
+    document.getElementById('mainContent').innerHTML = `<div class="empty-state"><div class="icon">🎉</div><h3>没有错题</h3><p>继续保持！</p></div>`;
+    return;
+  }
+  // Shuffle and pick
+  let shuffled = [...wrong].sort(()=>Math.random()-0.5);
+  let reviewItems = shuffled.slice(0, Math.min(10, shuffled.length));
+
+  let html = `<div class="content-card review-header"><h2>⚡ 错题随机复习</h2><p>共${wrong.length}道错题，本次随机抽取${reviewItems.length}道</p></div>`;
+  reviewItems.forEach((w,i)=>{
+    let quiz = CHAPTER_QUIZZES[w.chapter] || [];
+    let q = quiz[w.qIndex];
+    if(!q) return;
+    html += `<div class="quiz-question"><div class="q-num">错题${i+1} (第${w.chapter}章)</div><div class="q-text">${q.q}</div>`;
+    q.opts.forEach((o,j)=>{
+      html += `<div class="quiz-option" data-q="${i}" data-o="${j}" onclick="selectReviewOption(this)">${String.fromCharCode(65+j)}. ${o}</div>`;
+    });
+    html += `<div class="explanation" id="rexp${i}"><span class="correct-answer">正确答案：${String.fromCharCode(65+q.ans)}</span></div>`;
+    html += '</div>';
+  });
+  html += `<button class="btn-quiz btn-submit" onclick="submitReview()">提交复习</button>
+  <button class="btn btn-outline btn-sm" style="margin-left:8px" onclick="goToReview()">🔄 换一批</button>`;
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+let reviewSelections = {};
+function selectReviewOption(el){
+  let qIdx = parseInt(el.dataset.q);
+  let siblings = el.parentElement.querySelectorAll('.quiz-option');
+  siblings.forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  reviewSelections[qIdx] = parseInt(el.dataset.o);
+}
+
+function submitReview(){
+  let wrong = userData.wrongAnswers;
+  let shuffled = [...wrong].sort(()=>Math.random()-0.5);
+  let reviewItems = shuffled.slice(0, Math.min(10, shuffled.length));
+  let passedCount = 0;
+  reviewItems.forEach((w,i)=>{
+    let quiz = CHAPTER_QUIZZES[w.chapter] || [];
+    let q = quiz[w.qIndex];
+    if(!q) return;
+    let sel = reviewSelections[i];
+    let opts = document.querySelectorAll(`[data-q="${i}"]`);
+    if(sel === q.ans){
+      passedCount++;
+      if(opts[sel]) opts[sel].classList.add('correct');
+      // Remove from wrong answers
+      userData.wrongAnswers = userData.wrongAnswers.filter(wa=>!(wa.chapter===w.chapter && wa.qIndex===w.qIndex));
+    } else {
+      if(sel !== undefined && opts[sel]) opts[sel].classList.add('wrong');
+      if(opts[q.ans]) opts[q.ans].classList.add('show-correct');
+    }
+    document.getElementById('rexp'+i).classList.add('show');
+  });
+  saveUserData();
+  alert(`复习完成！答对 ${passedCount}/${reviewItems.length} 题，${reviewItems.length-passedCount} 道仍留在错题本中。`);
+  renderAll();
+}
+
+// Final exam
+function goToExam(){
+  let html = `<div class="content-card" style="text-align:center">
+    <h2>🎯 2025年中级社工综合能力真题终评</h2>
+    <p style="color:var(--muted)">共80题（单选60题 + 多选20题）| 满分100分 | 建议100分钟</p>
+    <table style="text-align:left;width:100%"><tr><td>单选</td><td>60题 × 1分 = 60分</td></tr><tr><td>多选</td><td>20题 × 2分 = 40分</td></tr><tr><td>及格线</td><td>60分</td></tr></table>
+    <button class="btn btn-primary" style="margin-top:16px" onclick="startExam()">${userData.examTaken?'重新模拟考试':'开始真题模拟'}</button>
+    ${userData.examTaken?`<p style="margin-top:12px;color:var(--muted)">上次成绩：<strong>${userData.examResult?.score}分</strong>（${userData.examResult?.passed?'✅ 通过':'❌ 未通过'}）| ${new Date(userData.examResult?.timestamp).toLocaleDateString()}</p>`:''}
+  </div>`;
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+let examState = {currentPage:0,selections:{},submitted:false,questions:[]};
+const EXAM_PAGE_SIZE = 10;
+
+function startExam(){
+  // Prepare all 80 questions
+  let allQuestions = [];
+  EXAM_SINGLE.forEach((q,i)=>{allQuestions.push({...q,index:i,type:'single',points:1})});
+  EXAM_MULTI.forEach((q,i)=>{allQuestions.push({...q,index:i,type:'multi',points:2})});
+  examState = {currentPage:0,selections:{},submitted:false,questions:allQuestions,totalPages:Math.ceil(allQuestions.length/EXAM_PAGE_SIZE)};
+  renderExamPage();
+}
+
+function renderExamPage(){
+  let start = examState.currentPage * EXAM_PAGE_SIZE;
+  let end = Math.min(start + EXAM_PAGE_SIZE, examState.questions.length);
+  let qs = examState.questions.slice(start, end);
+  let html = `<div class="content-card"><h2>🎯 真题模拟考试</h2>
+    <p style="color:var(--muted)">第 ${start+1}-${end} 题 / 共${examState.questions.length}题 | 单选60题 + 多选20题 | 满分100分</p>
+    <div class="progress-bar" style="margin:12px 0"><div class="progress-fill" style="width:${Math.round(((start+1)/examState.questions.length)*100)}%"></div></div></div>`;
+
+  qs.forEach((q,idx)=>{
+    let realIdx = start + idx;
+    html += `<div class="quiz-question ${q.type==='multi'?'multi-select':''}"><div class="q-num">${realIdx+1}. ${q.type==='multi'?'【多选】':''} ${q.q}</div>`;
+    let ans = examState.selections[realIdx] || [];
+    q.opts.forEach((o,j)=>{
+      let sel = q.type==='multi' ? ans.includes(String.fromCharCode(65+j)) : ans === String.fromCharCode(65+j);
+      html += `<div class="quiz-option${sel?' selected':''}" data-q="${realIdx}" data-o="${j}" onclick="selectExamOption(this,${q.type==='multi'})">${String.fromCharCode(65+j)}. ${o}</div>`;
+    });
+    if(examState.submitted){
+      let correct = q.ans;
+      let userAns = examState.selections[realIdx];
+      let isCorrect = q.type==='multi' ? arraysEqual(userAns||[], correct) : userAns === correct;
+      html += `<div class="explanation show"><span class="correct-answer">正确答案：${Array.isArray(correct)?correct.join(''):correct}</span> | ${isCorrect?'✅':'❌'} ${q.exp||''}</div>`;
+    }
+    html += '</div>';
+  });
+
+  html += `<div style="display:flex;justify-content:space-between;margin-top:16px;gap:12px">
+    <button class="btn btn-outline btn-sm" ${examState.currentPage===0?'disabled':''} onclick="examState.currentPage--;renderExamPage()">← 上一页</button>
+    <span style="color:var(--muted);padding:8px">第${examState.currentPage+1}/${examState.totalPages}页</span>`;
+  if(examState.currentPage < examState.totalPages-1){
+    html += `<button class="btn btn-outline btn-sm" onclick="examState.currentPage++;renderExamPage()">下一页 →</button>`;
+  } else if(!examState.submitted){
+    html += `<button class="btn btn-primary btn-sm" onclick="submitExam()">提交试卷</button>`;
+  }
+  html += '</div>';
+
+  if(examState.submitted){
+    html += `<div style="text-align:center;margin-top:20px"><button class="btn btn-primary" onclick="goToExam()">返回考试首页</button></div>`;
+  }
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function selectExamOption(el, isMulti){
+  if(examState.submitted) return;
+  let qIdx = parseInt(el.dataset.q);
+  let oLetter = String.fromCharCode(65 + parseInt(el.dataset.o));
+  if(isMulti){
+    if(!examState.selections[qIdx]) examState.selections[qIdx] = [];
+    let idx = examState.selections[qIdx].indexOf(oLetter);
+    if(idx >= 0) examState.selections[qIdx].splice(idx,1);
+    else examState.selections[qIdx].push(oLetter);
+    examState.selections[qIdx].sort();
+  } else {
+    examState.selections[qIdx] = oLetter;
+  }
+  renderExamPage();
+}
+
+// Fix submitExam to correct answer check mapping
+function submitExam(){
+  let totalScore = 0, correctCount = 0;
+  let singleQuestions = EXAM_SINGLE;
+  let multiQuestions = EXAM_MULTI;
+  // Check single choice
+  singleQuestions.forEach((q,i)=>{
+    let userAns = examState.selections[i] || '';
+    let isCorrect = userAns === q.ans;
+    if(isCorrect){totalScore += 1; correctCount++;}
+  });
+  // Check multi choice
+  multiQuestions.forEach((q,i)=>{
+    let qIdx = 60 + i;
+    let userAns = examState.selections[qIdx] || [];
+    let isCorrect = arraysEqual(userAns, q.ans);
+    if(isCorrect){totalScore += 2; correctCount++;}
+  });
+  examState.submitted = true;
+  let passed = totalScore >= 60;
+  userData.examTaken = true;
+  userData.examResult = {score:totalScore, correct:correctCount, total:80, passed, timestamp:new Date().toISOString()};
+  saveUserData();
+  renderExamPage();
+  setTimeout(()=>{
+    alert('📊 考试结果\n\n得分：'+totalScore+'分 / 100分\n正确：'+correctCount+'题 / 80题\n'+(passed?'✅ 通过（及格线60分）':'❌ 未通过（及格线60分）')+'\n\n详细解析已显示在每道题下方。');
+    renderAll();
+  },500);
+}
+
+function arraysEqual(a,b){if(!a||!b)return false;let sa=[...a].sort(),sb=[...b].sort();return sa.length===sb.length&&sa.every((v,i)=>v===sb[i]);}
+
+function goToReport(){
+  let html = `<div class="content-card"><h2>📊 学习评估报告</h2></div>`;
+  html += '<div class="content-card"><h3>各章节掌握率</h3><div class="radar-grid">';
+  for(let ch of CHAPTERS){
+    let comp = userData.completedChapters[ch.id];
+    let pct = comp ? comp.pct : 0;
+    let color = pct>=80?'var(--success)':pct>=60?'var(--warning)':'var(--danger)';
+    html += `<div class="radar-item"><div class="ch-label">第${ch.id}章 ${ch.title}</div><div class="ch-pct" style="color:${color}">${pct}%</div><div class="ch-bar"><div class="ch-bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+  }
+  html += '</div></div>';
+
+  let totalCompleted = Object.keys(userData.completedChapters).length;
+  let avgPct = totalCompleted>0 ? Math.round(Object.values(userData.completedChapters).reduce((s,c)=>s+c.pct,0)/totalCompleted) : 0;
+  let wrongCount = userData.wrongAnswers.length;
+  html += `<div class="content-card" style="text-align:center">
+    <h3>总体概况</h3>
+    <table><tr><td>已完成章节</td><td><strong>${totalCompleted}/13</strong></td></tr>
+    <tr><td>平均掌握率</td><td><strong style="color:${avgPct>=70?'var(--success)':'var(--danger)'}">${avgPct}%</strong></td></tr>
+    <tr><td>待复习错题</td><td><strong>${wrongCount}道</strong></td></tr>
+    <tr><td>真题终评</td><td><strong>${userData.examTaken?userData.examResult.score+'分':'未完成'}</strong></td></tr></table>
+  </div>`;
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function updateProgress(){
+  let completed = Object.keys(userData.completedChapters).length;
+  let pct = Math.round((completed/13)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `${completed}/13 章`;
+  document.getElementById('progressPct').textContent = pct+'%';
+  // Day indicator
+  let day = 1;
+  for(let c=1;c<=13;c++){
+    if(!userData.completedChapters[c]) {day = userData.schedule[c]||1; break;}
+    day = Math.max(day, userData.schedule[c]||1);
+  }
+  document.getElementById('timerDisplay').textContent = `⏱ Day ${day}/${userData.totalDays}天`;
+}
+
+// Init
+function init(){
+  let users = loadUsers();
+  if(users.length > 0) renderStoredUsers();
+}
+function renderStoredUsers(){
+  let users = loadUsers();
+  if(users.length===0) return;
+  let html = '';
+  for(let u of users){
+    let data = loadUserData(u);
+    let completed = Object.keys(data.completedChapters||{}).length;
+    html += `<button onclick="startLearning('${u}')">👤 ${u}<br><small>${completed}/13章 · ${new Date(data.lastVisit).toLocaleDateString()}</small></button>`;
+  }
+  document.getElementById('storedUsers').innerHTML = html;
+}
+init();
+</script>
+</body>
+</html>
